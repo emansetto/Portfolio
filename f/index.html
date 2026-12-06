@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eman Setto · product designer</title>
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Unkempt:wght@400;700&family=Playfair+Display:wght@500&family=Nothing+You+Could+Do&family=Caveat:wght@700&family=Kalam&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="f.css">
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<!-- Direction F: everything so far in one place.
+     The room (cream wall, fine grid) holds the hello, my photo, a short line about me, links, a lily and soap bubbles.
+     Scrolling folds the room into a card; the work follows as a sideways scroll; then the footer with my contact details. The navbar floats at the bottom. -->
+
+<button class="snd" id="snd" aria-pressed="true" title="Sound on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path class="w" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.5 6.5 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="x" d="M10.5 6l4 4M14.5 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="vh">Sound on</span></button>
+
+<!-- the navbar: a dark tab hanging from the top edge. It says "Menu"; hovering or clicking opens it into a ruler
+     (like the board's grid) with the pages under it, and a red mark that sits under the page you're on. -->
+<div class="page-sky" aria-hidden="true"></div>
+<nav class="tabnav" id="tabnav" aria-label="Main">
+  <button class="tn-toggle" id="tnToggle" type="button" aria-expanded="false" aria-controls="tnPanel"><span>Menu</span><i aria-hidden="true"></i></button>
+  <div class="tn-panel" id="tnPanel">
+    <div class="tn-ruler" aria-hidden="true"><b class="tn-mark" id="tnMark"></b></div>
+    <ul>
+      <li><a href="#top" aria-current="page">Home</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div id="smooth-wrapper"><div id="smooth-content">
+<main id="top">
+  <section class="hero" aria-labelledby="hi">
+    <!-- the hero is a grid board: my words sit in cleared squares, with my photo, the lily, sticky notes,
+         coloured dots and notes in blue pen around them. The loose things can be dragged around. -->
+    <div class="room board" id="room">
+      <div class="board-in" id="intro">
+        <div class="bd" id="bd">
+        <!-- the board: a framed grid; my words sit in cleared cells, my things and blue pen notes around them -->
+        <h1 class="cell w1" id="hi"><small>Hi, I'm Eman Setto<svg class="smile" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5c7.2-.3 12.6 5.4 12.4 12.6-.2 7-5.8 12.3-12.8 12.1C8.7 28 3.4 22.4 3.6 15.6 3.8 9 9.2 3.8 16.4 3.9"/><path d="M11.3 12.2v2.2M20.4 11.8v2.4"/><path d="M9.6 19c2.8 4.2 9.8 4.6 12.9-.4"/></svg></small><span>A product<br>designer</span></h1>
+        <p class="cell w2" aria-hidden="true">who makes</p>
+        <p class="cell w3" aria-hidden="true"><span><span class="messy">messy<svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M2 8c8-8 12 6 20 0s12-6 20 0 12 6 20 0 12-6 20 0 10 4 16 0"/></svg></span> things</span></p>
+        <p class="cell w4" aria-hidden="true"><span>feel <span class="circled">simple<svg viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M150 6C70 4 10 20 8 42c-2 24 70 34 148 32 76-2 136-16 136-38C292 14 222 2 140 9"/></svg></span></span></p>
+        <p class="vh">who makes messy things feel simple.</p>
+
+        <span class="dot red" aria-hidden="true"></span>
+        <span class="dot blue" aria-hidden="true"></span>
+
+        <!-- the lily is removed for now; uncomment to bring it back
+        <img class="item sticker drag" id="flower" data-say="picked fresh for you" src="lily.png" alt="" width="675" height="904"> -->
+
+        <!-- things from my desk -->
+        <!-- the lamp is off; hovering it turns the light on, and its warm light fills the whole hero -->
+        <span class="item obj drag o-lamp o-btn" id="lamp" aria-hidden="true" data-say="warm light for late ideas"><img src="items/lamp2.png" alt="" width="152" height="239"></span>
+        <img class="item obj drag o-cup" data-say="coffee first, then pixels" src="items/cup.png" alt="" width="449" height="340">
+        <img class="item obj drag o-croissant" data-say="a croissant break, always" src="items/croissant.png" alt="" width="495" height="312">
+        <button class="item obj drag o-player o-btn" id="player" type="button" aria-pressed="false" aria-label="Play piano music" data-say="click for some piano"><img src="items/player.png" alt="" width="366" height="414"><span class="notes" aria-hidden="true"><i>&#9834;</i><i>&#9835;</i><i>&#9834;</i></span></button>
+        <!-- the folder: on hover, the tools I design with peek out of it -->
+        <span class="item obj drag o-folder" data-say="the tools I design with"><span class="tools" aria-hidden="true">
+            <i class="t-figma"><svg viewBox="0 0 38 57"><path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 1 9.5 0H19v19H9.5A9.5 9.5 0 0 1 0 9.5z"/><path fill="#FF7262" d="M19 0h9.5a9.5 9.5 0 0 1 0 19H19z"/><path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 1 9.5 19H19v19H9.5A9.5 9.5 0 0 1 0 28.5z"/><circle fill="#1ABCFE" cx="28.5" cy="28.5" r="9.5"/><path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 0 1-19 0z"/></svg></i>
+            <i class="t-claude"><svg viewBox="0 0 40 40"><g stroke="#D97757" stroke-width="4.2" stroke-linecap="round"><path d="M20 20V3"/><path d="M20 20l9-14" /><path d="M20 20l15-8"/><path d="M20 20h17"/><path d="M20 20l13 9"/><path d="M20 20l7 15"/><path d="M20 20v16"/><path d="M20 20l-8 14"/><path d="M20 20l-15 7"/><path d="M20 20H4"/><path d="M20 20L6 11"/><path d="M20 20L10 5"/></g></svg></i>
+            <i class="t-framer"><svg viewBox="0 0 14 21"><path fill="#111" d="M0 0h14v7H7zM0 7h7l7 7H7v7l-7-7z"/></svg></i>
+            <i class="t-cursor"><svg viewBox="0 0 24 26"><path fill="#1B1B1B" d="M12 1l10.4 6v12L12 25 1.6 19V7z"/><path fill="#5A5A5A" d="M12 13L1.6 7 12 1l10.4 6z"/><path fill="#EDEDED" d="M12 13l10.4-6L12 25z"/></svg></i>
+          </span><img src="items/folder.png" alt="" width="332" height="281"><span class="vh">Tools I use: Figma, Claude, Framer and Cursor</span></span>
+        <img class="item obj drag o-chair" data-say="where the thinking happens" src="items/chair.png" alt="" width="355" height="457">
+        <!-- two books, one on top of the other -->
+        <span class="item obj o-books" data-say="on my reading pile"><img class="bk-back drag" src="items/book-leanux.jpg" alt="Lean UX by Jeff Gothelf with Josh Seiden" width="300" height="428"><img class="bk-front drag" src="items/book-doet.jpg" alt="The Design of Everyday Things by Don Norman" width="300" height="427"></span>
+        <!-- the alarm clock: a live dial drawn over the photo's face, showing the time in Cairo (f.js moves the hands) -->
+        <span class="item obj drag o-clock" id="clock" role="img" aria-label="A clock showing the time in Cairo" data-say="it's now in Cairo"><img src="items/clock.png" alt="" width="554" height="792"><svg class="dial" viewBox="0 0 554 792" aria-hidden="true">
+            <circle cx="275" cy="476" r="214" class="face"/>
+            <g class="ticks"></g><g class="nums"></g>
+            <g class="hand h-hour"><path d="M269 482 L271 410 L262 398 L275 372 L288 398 L279 410 L281 482Z"/></g>
+            <g class="hand h-min"><path d="M270 484 L272 360 L264 346 L275 318 L286 346 L278 360 L280 484Z"/></g>
+            <g class="hand h-sec"><path d="M273.6 506 L274.2 316 L275.8 316 L276.4 506Z"/></g>
+            <circle cx="275" cy="476" r="13" class="hub"/><circle cx="275" cy="476" r="6.5" class="hub-red"/>
+          </svg></span>
+        <img class="item obj drag o-candle" data-say="my favorite scent is vanilla" src="items/candle.png" alt="" width="162" height="165">
+        <img class="item obj drag o-plant" data-say="growing, one leaf at a time" src="items/plant.png" alt="" width="234" height="336">
+
+        <p class="item sticky s-peach drag" data-say="say hi, I'm open to new roles"><b>open to new roles</b>let's talk<svg class="clock" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15v9h-8l-4 3.5v-3.5h-3z"/></svg></p>
+        <div class="item sticky s-blue drag" aria-hidden="true" data-say="today's to-do list"><b>to do</b><ul class="todo"><li class="done">talk to users</li><li class="done">user flows</li><li>prototype</li></ul></div>
+
+        <figure class="item card me-card drag frame" id="meCard" data-say="Know about me" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Know about me: open Eman's notebook">
+          <span class="tape" aria-hidden="true"></span>
+          <span class="me-wrap"><span class="ph"><img src="me.jpg" alt="Eman Setto, smiling, in a pink scarf and a black jacket" width="1086" height="1448"></span>
+            <span class="sel" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sel-name">img</b><b class="sel-size" id="selSize"></b></span>
+            <span class="cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3l16 7.2-7 1.9-2.6 6.9z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><em>Know about me</em></span></span>
+        </figure>
+
+        <p class="note n-me" aria-hidden="true">hi, that's<br>me!<svg viewBox="0 0 80 70"><path d="M60 4C64 30 46 52 10 62M10 62l14-2M10 62l7-12"/></svg></p>
+        <svg class="pen-arrow" viewBox="0 0 160 120" aria-hidden="true"><path d="M150 6C120 40 60 30 40 60s-6 40-20 52M20 112l2-14M20 112l12-7"/></svg>
+        </div>
+
+        <p class="links"><a href="https://www.linkedin.com/in/eman-setto-8550b3183/" target="_blank" rel="noopener">LinkedIn</a><span aria-hidden="true">·</span><a href="https://www.behance.net/emansettoee76" target="_blank" rel="noopener">Behance</a><span aria-hidden="true">·</span><a href="https://drive.google.com/file/d/1ArSbzIDQUvSsWF7YSXgKeHwdP4Ne4h-c/view?usp=sharing" target="_blank" rel="noopener">Résumé</a><span aria-hidden="true">·</span><a href="mailto:emansetto@gmail.com">emansetto@gmail.com</a><button class="copy-mail" id="copyMail" aria-label="Copy email address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><span class="copied" id="copied" role="status"></span></p>
+        <p class="vh">A product designer in New Cairo who makes messy things feel simple. I've designed for banking, marketplaces and sport, with teams in Egypt, Saudi Arabia and the UAE.</p>
+      </div>
+      <!-- the tidy intro: shown in the middle once scrolling has tidied the board (f.js). DRAFT copy, from my own facts -->
+      <div class="tidy-intro" id="tidyIntro" aria-hidden="true">
+        <p class="ti-name">Eman Setto<svg class="smile" viewBox="0 0 32 32"><path d="M16 3.5c7.2-.3 12.6 5.4 12.4 12.6-.2 7-5.8 12.3-12.8 12.1C8.7 28 3.4 22.4 3.6 15.6 3.8 9 9.2 3.8 16.4 3.9"/><path d="M11.3 12.2v2.2M20.4 11.8v2.4"/><path d="M9.6 19c2.8 4.2 9.8 4.6 12.9-.4"/></svg></p>
+        <p class="ti-line">I Design Products End To End, With Results<br>You Can Measure.</p>
+        <p class="ti-role">Product designer with +4 years of experience</p>
+      </div>
+      <div class="room-sky" aria-hidden="true"></div><!-- fades in while the board tidies (f.js) -->
+      <div class="room-light" aria-hidden="true"></div>
+      <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+      <p class="say" id="say" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3l16 7.2-7 1.9-2.6 6.9z" fill="currentColor" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><em></em></p>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-label="Selected work">
+    <div class="fws" id="fws"><!-- one folder-tab band per project, from shared/data.js --></div>
+  </section>
+
+</main>
+
+<footer class="foot" id="contact" aria-labelledby="foot-h">
+  <div class="bubbles bubbles-sky" id="bubbles2" aria-hidden="true"></div>
+  <div class="foot-in">
+    <p class="foot-kick">say hi <span class="wave" aria-hidden="true">👋</span></p>
+    <h2 id="foot-h">Have a messy problem?<br><span>Let's make it simple.</span></h2>
+    <p class="foot-mail"><a href="mailto:emansetto@gmail.com">emansetto@gmail.com</a><button class="copy-mail foot-copy" type="button" aria-label="Copy email address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><span class="copied" role="status"></span></p>
+    <ul class="foot-links">
+      <li><a href="https://www.linkedin.com/in/eman-setto-8550b3183/" target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://www.behance.net/emansettoee76" target="_blank" rel="noopener">Behance</a></li>
+      <li><a href="https://drive.google.com/file/d/1ArSbzIDQUvSsWF7YSXgKeHwdP4Ne4h-c/view?usp=sharing" target="_blank" rel="noopener">Résumé</a></li>
+    </ul>
+  </div>
+  <div class="foot-base"><span>© <span id="footYear">2026</span> Eman Setto</span><span>New Cairo, Egypt</span><a href="#top" class="foot-top">Back to top</a></div>
+</footer>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollSmoother.min.js"></script>
+<script src="../shared/data.js"></script>
+<script src="projects/case-data.js"></script>
+<script src="f.js"></script>
+<script src="book.js"></script>
+</body>
+</html>

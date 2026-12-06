@@ -1,0 +1,722 @@
+/* Direction F · everything so far, in one room.
+   Palette: cream wall #FFFBE3, fine tan grid, deep brown ink #3A1D0C, soft brown #6B5A48, the pastel chips from D.
+   Type: Unkempt (hand-drawn) for the hello and headings; Inter Tight for everything else. */
+*{box-sizing:border-box}
+html,body{margin:0}
+:root{--font:"Inter Tight","Helvetica Neue",Arial,sans-serif;--hand:"Unkempt",cursive;
+  --wall:#FBFCF0;--paper-bg:#FBFCF0; /* pale green-cream paper (before: #ECEDE2, first: #EFECE6) */ --grid:rgba(74,118,186,.32);--pen:#3E6DB5;--pen-hand:"Nothing You Could Do",cursive;--ink:#3A1D0C;--soft:#6B5A48;--line:rgba(140,98,52,.1);--paper:#F6F1E7;--edge:rgba(120,96,60,.14)}
+body{background:var(--wall);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid #8A6A3C;outline-offset:3px}
+
+/* ---------- the hero: a grid board ----------
+   A framed grid of equal squares sits in the middle of the cream page (f.js sizes the squares so a whole number fit).
+   My words sit in cleared cells; my photo, the lily, two sticky notes and coloured dots are placed around them,
+   with notes and arrows in blue pen from the mood board. The loose things can be dragged.
+   As you scroll, the page folds into a rounded card (f.js). */
+.hero{position:relative;height:100svh;min-height:640px}
+.room{position:absolute;inset:0;overflow:hidden;will-change:clip-path;background:var(--paper-bg)}
+.board-in{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 0 calc(36px + env(safe-area-inset-bottom))}
+
+/* the board: --cols squares across, --rows down; everything on it is placed in squares (--c, --r) */
+.bd{--cols:22;--rows:13;--cell:44px;--gl:rgba(110,185,165,.32);position:relative;flex:none;
+  width:calc(var(--cols) * var(--cell));height:calc(var(--rows) * var(--cell));
+  background:
+    linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/var(--cell) var(--cell),
+    linear-gradient(var(--gl) 1px,transparent 1px) 0 0/var(--cell) var(--cell);
+  box-shadow:inset -1px -1px 0 var(--gl)}
+.bd>*{position:absolute;left:calc(var(--c) * var(--cell));top:calc(var(--r) * var(--cell));margin:0}
+
+/* my words, in cleared cells: the block covers the lines inside it and leaves its edges */
+.cell{left:calc(var(--c) * var(--cell) + 1px);top:calc(var(--r) * var(--cell) + 1px);
+  width:calc(var(--w) * var(--cell) - 1px);height:calc(var(--h) * var(--cell) - 1px);
+  display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--cell) * .32);background:var(--paper-bg);
+  font:600 calc(var(--cell) * .47)/1.25 var(--font);letter-spacing:.005em;text-transform:uppercase;color:#2F2A25}
+.cell small{display:flex;align-items:center;gap:.3em;margin-bottom:.3em;font:700 calc(var(--cell) * .4)/1.1 var(--hand);text-transform:none;letter-spacing:0;color:var(--pen);rotate:-2deg;transform-origin:0 50%}
+.smile{width:1.15em;height:1.15em;flex:none;fill:none;stroke:var(--pen);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;rotate:8deg} /* a little hand-drawn smile */
+.w1{--c:4;--r:1;--w:6;--h:3}
+.w2{--c:13;--r:5;--w:5;--h:2}
+.w3{--c:5;--r:8;--w:7;--h:2}
+.w4{--c:14;--r:10;--w:6;--h:2}
+/* a wobbly line under "messy", a ring round "simple", both in blue pen */
+.messy,.circled{position:relative;display:inline-block}
+.messy svg{position:absolute;left:-2%;top:88%;width:104%;height:.45em;overflow:visible}
+.circled svg{position:absolute;left:-18%;top:-34%;width:136%;height:168%;overflow:visible}
+.messy path,.circled path,.pen-arrow path{fill:none;stroke:var(--pen);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+
+/* coloured dots */
+.dot{width:var(--s,calc(var(--cell) * 1.1));aspect-ratio:1;border-radius:50%;pointer-events:none}
+.dot.red{background:#C8413B}.dot.blue{background:#4B7DAE}.dot.peach{background:#D9987A}
+.bd>.dot.red{--c:10.6;--r:4.3}
+.bd>.dot.blue{--c:4.4;--r:11.8;--s:calc(var(--cell) * .8)}
+
+/* notes in blue pen */
+.note{font:400 calc(var(--cell) * .52)/1.05 var(--pen-hand);color:var(--pen);rotate:var(--rt,-6deg);pointer-events:none;white-space:nowrap}
+.note svg{position:absolute;width:var(--aw,60px);height:auto;overflow:visible;fill:none;stroke:var(--pen);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n-me{--c:19.3;--r:1.4;--rt:-8deg}.n-me svg{left:-34px;top:100%;--aw:58px}
+/* an arrow from "who makes" down to "messy things" */
+.pen-arrow{--c:9.6;--r:5.6;width:calc(var(--cell) * 3.4);height:auto;overflow:visible;pointer-events:none}
+
+/* the loose things: tilted by --rt, moved by dragging (--dx/--dy) */
+.item{rotate:var(--rt,0deg);translate:var(--dx,0px) var(--dy,0px);touch-action:none;user-select:none;-webkit-user-drag:none}
+.drag{cursor:grab}.drag.dragging{cursor:grabbing;z-index:6}
+.card{display:block;width:var(--wd);padding:0;background:#FBFAF7;box-shadow:0 10px 24px rgba(40,50,80,.14),0 1px 2px rgba(40,50,80,.1)}
+.card .ph{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:#dfe5ee}
+.card .ph img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* a frame drawn round my photo in blue pen */
+.frame::before{content:"";position:absolute;inset:-7px -5px -6px -8px;border:2.5px solid var(--pen);border-radius:3px 6px 2px 5px;rotate:-1.2deg;pointer-events:none}
+.me-card{--c:16.4;--r:.9;--wd:calc(var(--cell) * 2.6);--rt:6deg;cursor:pointer}
+.me-card .ph img{transform:scale(3);transform-origin:51% 35%} /* closer on my face */
+.me-card .pinned{position:absolute;left:50%;top:calc(var(--cell) * -.5);margin-left:calc(var(--cell) * -.45);--s:calc(var(--cell) * .9);z-index:2}
+/* the lily, a cut-out leaning on the left edge */
+.sticker{--c:.2;--r:6.2;--rt:-8deg;height:calc(var(--cell) * 4.2);width:auto;filter:drop-shadow(0 10px 14px rgba(60,40,40,.18))}
+/* things from my desk, cut out; each is sized in squares (--hh) */
+.obj{height:calc(var(--hh) * var(--cell));width:auto;filter:drop-shadow(0 6px 8px rgba(60,40,20,.12))}
+.o-lamp{--c:.6;--r:1;--hh:3.6}
+.o-cup{--c:11.1;--r:.9;--hh:1.6;--rt:-3deg}
+.o-croissant{--c:13.2;--r:1.9;--hh:1.1;--rt:6deg}
+.o-player{--c:5.6;--r:4.3;--hh:2.5;--rt:-4deg}
+.o-folder{--c:19.8;--r:5.5;--hh:1.5;--rt:5deg}
+.o-chair{--c:19.9;--r:7.6;--hh:2.6}
+.o-candle{--c:16.6;--r:7.8;--hh:1.5}
+.o-plant{--c:12.2;--r:10.1;--hh:2.7}
+/* the folder: the tools I design with rise out of it on hover, fanned like cards */
+.o-folder{display:block;aspect-ratio:332/281}
+.o-folder>img{position:relative;z-index:1;display:block;height:100%;width:auto;pointer-events:none}
+.tools{position:absolute;inset:0;z-index:0;pointer-events:none}
+.tools i{position:absolute;left:var(--tx);top:22%;width:calc(var(--cell) * .8);margin-left:calc(var(--cell) * -.4);rotate:var(--tr);opacity:0;scale:.6;
+  transition:translate .5s cubic-bezier(.3,1.6,.5,1) var(--td),scale .5s cubic-bezier(.3,1.6,.5,1) var(--td),opacity .18s var(--td)}
+.tools svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+.t-figma{--tx:18%;--tr:-16deg;--ty:-1.05;--td:0s}
+.t-claude{--tx:40%;--tr:-5deg;--ty:-1.4;--td:.05s}
+.t-framer{--tx:62%;--tr:7deg;--ty:-1.3;--td:.1s}.tools .t-framer{width:calc(var(--cell) * .44);margin-left:calc(var(--cell) * -.22)}.tools .t-figma{width:calc(var(--cell) * .52);margin-left:calc(var(--cell) * -.26)}
+.t-cursor{--tx:84%;--tr:15deg;--ty:-1;--td:.15s}
+.o-folder:hover .tools i{opacity:1;scale:1;translate:0 calc(var(--cell) * var(--ty))}/* hover: every loose thing lifts a little and turns a touch; the chair rocks and the plant sways */
+.obj,.sticker,.sticky{transition:scale .4s cubic-bezier(.3,1.5,.5,1),rotate .4s cubic-bezier(.3,1.5,.5,1),filter .3s ease}
+.obj:hover,.sticker:hover,.sticky:hover{scale:1.07;rotate:calc(var(--rt,0deg) + 3deg);filter:drop-shadow(0 12px 14px rgba(60,40,20,.2))}
+.o-chair,.o-plant{transform-origin:50% 100%}
+.o-chair:hover{animation:rock 1.4s ease-in-out infinite}
+.o-plant:hover{animation:sway 1.8s ease-in-out infinite}
+@keyframes rock{0%,100%{rotate:var(--rt,0deg)}25%{rotate:calc(var(--rt,0deg) - 6deg)}75%{rotate:calc(var(--rt,0deg) + 5deg)}}
+@keyframes sway{0%,100%{rotate:var(--rt,0deg)}30%{rotate:calc(var(--rt,0deg) - 4deg)}70%{rotate:calc(var(--rt,0deg) + 3deg)}}
+.dragging{animation:none!important}
+
+/* the lamp: off by default; hovering lights it, with a warm glow round the shade and a warm light over the whole hero */
+.o-btn{padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.o-btn>img{position:relative;z-index:1;display:block;height:100%;width:auto;pointer-events:none}
+.o-btn:focus-visible{outline:2px solid var(--pen);outline-offset:4px;border-radius:6px}
+.o-lamp img{position:relative;z-index:1;display:block;height:100%;width:auto;pointer-events:none;transition:filter .35s ease} /* off: the lamp as it is */
+.o-lamp::before{content:"";position:absolute;left:50%;top:26%;width:300%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,214,150,.5) 0%,rgba(255,208,155,.24) 30%,rgba(255,200,150,0) 68%);opacity:0;scale:.7;transition:opacity .4s ease,scale .5s ease}
+.o-lamp.lit img{filter:brightness(1.06)}
+.o-lamp.lit::before{opacity:1;scale:1}
+.o-lamp.click{animation:tug .35s ease}
+@keyframes tug{40%{translate:var(--dx,0px) calc(var(--dy,0px) + 3px)}}
+.o-lamp:focus-visible{outline:2px solid var(--pen);outline-offset:4px;border-radius:6px}
+/* a little note that follows the pointer over an item and says something about it (the item's data-say) */
+.say{position:fixed;left:0;top:0;z-index:40;margin:0;padding:5px 10px;border-radius:8px 8px 8px 2px;background:#FFFDF7;
+  box-shadow:0 4px 12px rgba(60,40,20,.12),0 1px 2px rgba(60,40,20,.1);font:500 12.5px/1.2 var(--font);color:#3A3027;white-space:nowrap;pointer-events:none;
+  opacity:0;scale:.85;transform-origin:0 100%;transition:opacity .18s ease,scale .3s cubic-bezier(.3,1.5,.5,1)}
+.say.on{opacity:1;scale:1}
+/* the CD player: a click plays a little classical piano (f.js); while it plays it bobs and music notes float up */
+.o-player.playing{animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{translate:var(--dx,0px) calc(var(--dy,0px) - 3px)}}
+.notes{position:absolute;left:30%;top:10%;z-index:2;pointer-events:none}
+.notes i{position:absolute;left:var(--nx);top:0;font:600 calc(var(--cell) * .42)/1 var(--font);font-style:normal;color:var(--pen);opacity:0}
+.notes i:nth-child(1){--nx:0;--nd:0s}.notes i:nth-child(2){--nx:calc(var(--cell) * .6);--nd:.8s}.notes i:nth-child(3){--nx:calc(var(--cell) * 1.1);--nd:1.6s}
+.playing .notes i{animation:note 2.4s ease-out var(--nd) infinite}
+@keyframes note{0%{opacity:0;translate:0 0;rotate:-10deg}20%{opacity:1}100%{opacity:0;translate:calc(var(--cell) * .3) calc(var(--cell) * -1.4);rotate:12deg}}
+/* the two books: Lean UX underneath, The Design of Everyday Things on top, each a little turned */
+.o-books{--c:.8;--r:7.4;--hh:2.6;display:block;aspect-ratio:300/428}
+.o-books img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:1px 3px 3px 1px;pointer-events:none;
+  box-shadow:inset 3px 0 4px -2px rgba(0,0,0,.25),2px 3px 0 -1px #F4EFE4,3px 6px 10px rgba(60,40,20,.18)}
+.o-books .bk-back{rotate:8deg;translate:46% -10%}
+.o-books .bk-front{rotate:-4deg}
+/* the sticky notes: a to-do list, and a reminder for a design review */
+.sticky b{display:block;margin-bottom:.2em;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+.todo{margin:0;padding:0;list-style:none}
+.todo li{position:relative;padding-left:1.15em;line-height:1.35}
+.todo li::before{content:"";position:absolute;left:0;top:.28em;width:.7em;height:.7em;border:1.3px solid currentColor;border-radius:2px}
+.todo li.done::after{content:"";position:absolute;left:.12em;top:.3em;width:.55em;height:.3em;border:solid currentColor;border-width:0 0 1.6px 1.6px;rotate:-45deg}
+.s-peach{text-align:center}
+.s-peach b{text-decoration:none;font-size:1.1em}
+.clock{display:block;width:1.5em;height:1.5em;margin:.25em auto 0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+/* the lamp's light over the whole hero: warm and brightest at the lamp (--lx/--ly, set in f.js), fading across the room */
+.room-light{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .9s ease;mix-blend-mode:multiply;
+  background:radial-gradient(circle at var(--lx,15%) var(--ly,20%),rgba(255,222,170,.28),rgba(255,216,170,.16) 30%,rgba(250,210,160,.08) 65%,rgba(245,205,160,.05))}
+.room.lit .room-light{opacity:1}
+/* two sticky notes, one over the other */
+.sticky{width:calc(var(--cell) * 2.5);min-height:calc(var(--cell) * 2.2);padding:.7em .75em;font:400 calc(var(--cell) * .3)/1.3 var(--hand);color:#3A3027;
+  box-shadow:0 6px 12px rgba(60,40,20,.12),0 1px 2px rgba(60,40,20,.1)}
+.s-peach{--c:8.4;--r:9.9;--rt:5deg;background:#F4B09A}
+.s-blue{--c:6.4;--r:10.5;--rt:-4deg;background:#B9D4E6}
+
+/* my photo card: on hover a design-tool selection box and a cursor saying hello */
+.me-wrap{position:relative;display:block;--pink:#E13CC8}
+.sel{position:absolute;inset:-6px;border:1.5px solid var(--pink);opacity:0;scale:.94;pointer-events:none;
+  transition:opacity .22s ease,scale .32s cubic-bezier(.2,1.2,.4,1)}
+.sel i{position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid var(--pink)}
+.sel i:nth-child(1){left:-5px;top:-5px}.sel i:nth-child(2){right:-5px;top:-5px}.sel i:nth-child(3){left:-5px;bottom:-5px}.sel i:nth-child(4){right:-5px;bottom:-5px}
+.sel b{position:absolute;font:500 12px/1 var(--font);color:var(--pink);white-space:nowrap}
+.sel-name{left:-2px;bottom:calc(100% + 7px)}
+.sel-size{left:50%;top:calc(100% + 9px);translate:-50% 0;padding:4px 7px;border-radius:5px;background:var(--pink);color:#fff!important}
+.cur{position:absolute;left:calc(100% - 18px);top:40%;z-index:2;display:flex;align-items:flex-start;color:#2F74FF;opacity:0;translate:14px 12px;pointer-events:none;
+  transition:opacity .22s ease,translate .45s cubic-bezier(.2,1.1,.3,1)}
+.cur svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,30,120,.25))}
+.cur em{margin:18px 0 0 -2px;padding:7px 13px;border-radius:999px;background:#2F74FF;color:#fff;font:500 14px/1 var(--font);font-style:normal;white-space:nowrap;
+  box-shadow:0 6px 16px rgba(0,30,120,.25)}
+.me-wrap:hover .sel{opacity:1;scale:1}
+.me-wrap:hover .cur{opacity:1;translate:0 0}
+
+/* links: each letter flips on hover (letters are split in f.js) */
+.links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 0;margin:0;font-size:15px;color:#2F2A25}
+.links > span[aria-hidden]{margin:0 10px;opacity:.6}
+.links a{color:#2F2A25;text-decoration:none;padding:6px 0}
+.roll{display:inline-flex}
+.ch{display:inline-block;height:1.3em;line-height:1.3;overflow:hidden;vertical-align:bottom}
+.ch>span{display:block;transition:translate .42s cubic-bezier(.65,0,.25,1) calc(var(--k) * 16ms)}
+.ch>span::after{content:attr(data-c);display:block}
+.links a:hover .ch>span,.links a:focus-visible .ch>span{translate:0 -1.3em}
+.copy-mail{display:inline-grid;place-items:center;margin-left:6px;padding:6px;border:0;background:none;color:#2F2A25;cursor:pointer}
+.copy-mail svg{width:15px;height:15px}
+.copied{margin-left:6px;font-size:14px;color:var(--ink);opacity:0;transition:opacity .2s}.copied.on{opacity:1}
+
+
+/* soap bubbles you can pop. On the cream wall each has a faint warm rim so it reads. */
+.bubbles{position:absolute;inset:0;z-index:5;pointer-events:none}
+.bub{position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;pointer-events:auto;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;will-change:transform}
+.bub .film{position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 26%,rgba(255,255,255,.98) 0 3%,rgba(255,255,255,.5) 6%,transparent 13%),
+    radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 60%,rgba(200,170,140,.12) 74%,rgba(170,130,95,.32) 94%,rgba(160,120,85,.45) 99%);
+  box-shadow:inset 0 0 calc(var(--d) * .1) rgba(255,255,255,.7),0 2px 8px rgba(120,90,50,.06)}
+.bub .film::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:.75;mix-blend-mode:multiply;
+  background:conic-gradient(from var(--hue,0deg),#ffc2e2,#b9e2ff,#c9f5d8,#fff0a8,#ffc8ec,#c6cdff,#ffc2e2);
+  -webkit-mask-image:radial-gradient(circle,transparent 64%,#000 90%,transparent 100%);mask-image:radial-gradient(circle,transparent 64%,#000 90%,transparent 100%);
+  animation:hue 9s linear infinite}
+@keyframes hue{to{rotate:360deg}}
+.bub.in .film{animation:grow .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes grow{from{scale:.2;opacity:0}}
+.bub.pop{pointer-events:none}
+.bub.pop .film{animation:burst .12s ease-out forwards}
+@keyframes burst{0%{scale:1;opacity:1}40%{scale:1.1;opacity:.7}100%{scale:1.22;opacity:0}}
+.drop{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff,rgba(190,160,120,.55) 70%,rgba(190,160,120,0))}
+.ring{position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;pointer-events:none;
+  border:1.5px solid rgba(170,130,95,.45);animation:ring .28s ease-out forwards}
+@keyframes ring{from{scale:.95;opacity:.8}to{scale:1.35;opacity:0}}
+
+/* sound on/off for the pops */
+.snd{position:fixed;right:max(16px,3vw);top:16px;z-index:30;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px rgba(110,85,40,.1)}
+.snd svg{width:16px;height:16px}.snd .x{opacity:0}.snd[aria-pressed="false"] .w{opacity:0}.snd[aria-pressed="false"] .x{opacity:1}
+
+/* ---------- navbar, fixed at the bottom: my initials in a circle, then a pill of links ---------- */
+.nav{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:30;display:flex;align-items:center;gap:8px}
+.nav a{text-decoration:none;color:inherit}
+.nav-me,.nav-pill{background:var(--paper);border:1px solid var(--edge);box-shadow:0 10px 30px rgba(110,85,40,.12),0 1px 2px rgba(110,85,40,.06)}
+.nav-me{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font:500 15px/1 var(--font);color:#2B2621;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.nav-me:hover{transform:scale(1.05)}
+.nav-pill{display:flex;align-items:center;gap:14px;height:56px;margin:0;padding:0 18px;list-style:none;border-radius:999px}
+.nav-pill a{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:999px;font:400 16px/1 var(--font);color:#8A8276;transition:color .2s,background-color .2s}
+.nav-pill a:hover,.nav-pill a:focus-visible,.nav-pill a.on{color:#2B2621;background:rgba(120,96,60,.07)}
+.nav-pill svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.nav-pill svg .dot{fill:currentColor;stroke:none}
+
+/* ---------- selected work: folder-tab bands that stack as you scroll (pinned in f.js) ---------- */
+.work{position:relative;z-index:1;padding-inline:max(12px,3.5vw)}
+@media (min-width:641px){.work{margin-top:80px}}
+.fw{position:relative;height:100svh;min-height:600px;padding-top:46px;filter:drop-shadow(0 -8px 18px rgba(90,60,25,.07))}
+.fw-tab{position:absolute;top:0;left:calc(max(20px,4vw) + var(--i) * min(190px,20vw));z-index:1;height:48px;margin:0;padding:0 22px;
+  border-radius:16px 16px 0 0;background:var(--band);font:500 14px/46px var(--font);color:var(--soft);white-space:nowrap}
+.fw-tab::before,.fw-tab::after{content:"";position:absolute;bottom:2px;width:16px;height:16px;pointer-events:none}
+.fw-tab::before{left:-16px;background:radial-gradient(circle at 0 0,transparent 15.5px,var(--band) 16px)}
+.fw-tab::after{right:-16px;background:radial-gradient(circle at 100% 0,transparent 15.5px,var(--band) 16px)}
+.fw-body{height:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;
+  padding:clamp(28px,5vh,56px) max(20px,4vw) 96px;background:var(--band);border-radius:22px 22px 0 0}
+.fw-card{height:min(100%,560px);border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(70,45,20,.14)}
+.fw-card video{display:block;width:100%;height:100%;object-fit:cover}
+.fw-info{max-width:430px}
+.fw-kind{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.fw h3{margin:0 0 8px;font:700 clamp(30px,3.2vw,44px)/1.05 var(--hand);color:var(--ink)}
+.fw-url{display:inline-block;margin:0 0 18px;font-size:14px;color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(58,29,12,.3)}
+.fw-url:hover{border-color:var(--ink)}
+.fw-line{margin:0 0 10px;font-size:18px;line-height:1.4;font-weight:500;color:var(--ink)}
+.fw-about{margin:0 0 22px;font-size:16px;line-height:1.6;color:var(--soft)}
+.fw-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;font-size:13px}
+.fw-tags li{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.6);color:var(--soft)}
+.work.static .fw{height:auto;min-height:0}
+.work.static .fw-body{min-height:560px}
+
+/* ---------- about ---------- */
+.about{position:relative;z-index:2;width:min(720px,88vw);margin:0 auto;padding:120px 0 160px}
+.about h2{margin:0 0 20px;font:700 clamp(26px,3vw,34px)/1.1 var(--hand);color:var(--ink)}
+.story{margin:0 0 40px;font-size:18px;line-height:1.65;color:var(--soft)}
+.jobs{margin:0;padding:0;list-style:none;border-top:1px solid var(--edge)}
+.jobs li{display:grid;grid-template-columns:140px 1fr auto;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--edge)}
+.jobs .when{font-size:14px;color:#8A8276}
+.jobs .role{font-weight:500;color:var(--ink)}
+.jobs .where{font-size:14px;color:var(--soft);text-align:right}
+
+@media (max-width:640px){
+  /* the board on a phone: 8 squares across, 15 down */
+  .board-in{gap:14px;padding:58px 0 calc(24px + env(safe-area-inset-bottom))}
+  .bd{--cols:8;--rows:15}
+  .w1{--c:0;--r:1;--w:6;--h:3}
+  .w2{--c:3;--r:9;--w:5;--h:1}
+  .w3{--c:0;--r:10;--w:7;--h:2}
+  .w4{--c:2;--r:13;--w:6;--h:2}
+  .me-card{--c:4.6;--r:4.6;--wd:calc(var(--cell) * 2.5)}
+  .n-me{--c:1;--r:4.6;font-size:19px}.n-me svg{left:auto;right:-46px;top:30%;--aw:40px;scale:-1 1}
+  .sticker{--c:-.2;--r:6.4;height:calc(var(--cell) * 2.8)}
+  .pen-arrow,.s-blue,.o-books,.o-clock,.o-lamp,.o-croissant,.o-player,.o-folder,.o-chair,.o-candle{display:none}
+  .o-plant{--c:0;--r:12.5;--hh:2.4}.o-cup{--c:6.4;--r:11.8;--hh:1.2}
+  .s-peach{--c:5.9;--r:1.3;--rt:6deg;width:calc(var(--cell) * 2);min-height:calc(var(--cell) * 1.8);font-size:12px}
+  .bd>.dot.red{--c:6.9;--r:7.6;--s:calc(var(--cell) * .7)}.bd>.dot.blue{display:none}
+  .board-in>.links{font-size:13.5px;gap:0 14px;width:92%}
+  .links > span[aria-hidden]{display:none}
+
+  .copy-mail{margin-left:-10px}
+  .nav{bottom:calc(12px + env(safe-area-inset-bottom));gap:6px}
+  .nav-me{width:46px;height:46px;font-size:13px}
+  .nav-pill{height:46px;padding:0 6px;gap:0}
+  .nav-pill a{height:36px;padding:0 12px}
+  .nav-pill span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .fw{padding-top:40px}
+  .fw-tab{left:calc(12px + var(--i) * 21vw);padding:0 12px;font-size:12px;height:42px;line-height:40px}
+  .fw-long{display:none}
+  .fw-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;gap:16px;padding:18px 18px 84px}
+  .fw-card{height:100%}
+  .fw-line{font-size:15px;margin-bottom:8px}
+  .fw-about{font-size:14.5px;margin-bottom:12px}
+  .about{padding:80px 0 130px}
+  .story{font-size:16px}
+  .jobs li{grid-template-columns:1fr auto;gap:2px 12px}
+  .jobs .when{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  .o-chair:hover,.o-plant:hover,.o-lamp.click,.o-player.playing,.playing .notes i{animation:none}
+  .bub .film::after,.bub.in .film{animation:none}
+  .ch>span,.sel,.cur{transition:none}
+}
+
+
+/* ---------- washi tape instead of the pin dots (delete this block, and put the dot back in index.html, to undo) ---------- */
+.tape{position:absolute;z-index:2;pointer-events:none;width:calc(var(--cell) * 1.7);height:calc(var(--cell) * .48);
+  background:rgba(240,214,170,.78);box-shadow:0 1px 2px rgba(60,40,20,.12);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 4px,transparent 4px 9px);
+  clip-path:polygon(3% 0,97% 0,93% 20%,99% 40%,94% 60%,99% 80%,95% 100%,4% 100%,0 80%,5% 60%,1% 40%,6% 20%)}
+.me-card .tape{left:50%;top:calc(var(--cell) * -.25);translate:-50% 0;rotate:-4deg}
+.sticky::before{content:"";position:absolute;left:50%;top:calc(var(--cell) * -.22);translate:-50% 0;width:calc(var(--cell) * 1.3);height:calc(var(--cell) * .42);
+  background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(60,40,20,.1);rotate:3deg;
+  clip-path:polygon(3% 0,97% 0,93% 20%,99% 40%,94% 60%,99% 80%,95% 100%,4% 100%,0 80%,5% 60%,1% 40%,6% 20%)}
+.s-blue::before{background:rgba(240,214,170,.75);rotate:-5deg}
+
+/* ---------- the alarm clock: a live dial over the photo's face, set to Cairo time (f.js) ---------- */
+.o-clock{--c:13.6;--r:7.4;--hh:2.4;--rt:4deg;display:block;aspect-ratio:554/792}
+.o-clock img,.o-clock .dial{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.o-clock .face{fill:#E6DAC9}
+.o-clock .ticks line{stroke:#3A2614;stroke-width:3;stroke-linecap:round}
+.o-clock .ticks line.big{stroke-width:5}
+.o-clock .nums text{font:700 46px/1 Georgia,"Times New Roman",serif;fill:#1C140D;text-anchor:middle;dominant-baseline:central}
+.o-clock .hand path{fill:#16110C}
+.o-clock .h-sec path{fill:#B23A2C}
+.o-clock .hub{fill:#16110C}.o-clock .hub-red{fill:#B23A2C}
+
+/* ---------- the navbar: a dark tab hanging from the top edge ----------
+   closed it says "Menu"; open (hover or click) it grows into a ruler with the pages under it,
+   and a red mark slides to the page you're on, or the one you point at (f.js) */
+.tabnav{--tn:#2F2A25;--ear:16px;position:fixed;top:0;left:50%;translate:-50% 0;z-index:60;width:196px;height:50px;
+  background:var(--tn);color:#F3EDE3;border-radius:0 0 18px 18px;box-shadow:0 8px 20px rgba(40,30,20,.18);
+  font:500 15px/1 var(--font);transition:width .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1)}
+/* the two curved ears where the tab meets the top edge */
+.tabnav::before,.tabnav::after{content:"";position:absolute;top:0;width:var(--ear);height:var(--ear);pointer-events:none}
+.tabnav::before{right:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--ear) - .5px),var(--tn) var(--ear))}
+.tabnav::after{left:100%;background:radial-gradient(circle at 100% 100%,transparent calc(var(--ear) - .5px),var(--tn) var(--ear))}
+.tn-toggle{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;
+  border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:opacity .25s ease}
+.tn-toggle i{width:18px;height:7px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;opacity:.8}
+.tn-panel{position:absolute;inset:0;padding:12px 26px 0;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.tn-ruler{position:relative;height:30px;
+  background:repeating-linear-gradient(90deg,rgba(243,237,227,.38) 0 1px,transparent 1px 13px) 0 50%/100% 10px no-repeat}
+.tn-mark{position:absolute;top:0;left:12.5%;width:2px;height:30px;margin-left:-1px;background:#E0533F;border-radius:1px;
+  transition:left .45s cubic-bezier(.3,1.3,.5,1)}
+.tn-panel ul{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0 0;padding:0;list-style:none;text-align:center}
+.tn-panel a{display:inline-block;padding:6px 8px;color:rgba(243,237,227,.6);text-decoration:none;transition:color .2s ease}
+.tn-panel a:hover,.tn-panel a:focus-visible,.tn-panel a[aria-current]{color:#FFF}
+.tabnav :focus-visible{outline:2px solid #E0533F;outline-offset:2px;border-radius:4px}
+.tabnav.open{width:min(500px,calc(100vw - 48px));height:100px}
+.tabnav.open .tn-toggle{opacity:0;pointer-events:none}
+.tabnav.open .tn-panel{opacity:1;visibility:visible;transition:opacity .3s ease .18s,visibility 0s}
+@media (max-width:640px){.tabnav{font-size:14px}.tn-panel{padding:12px 14px 0}}
+@media (prefers-reduced-motion:reduce){.tabnav,.tn-mark,.tn-panel,.tn-toggle{transition:none}}
+
+/* ---------- the tidy intro: what's left in the middle once scrolling has tidied the board ---------- */
+.tidy-intro{position:absolute;left:50%;top:47%;z-index:3;width:min(420px,36vw);translate:-50% -50%;text-align:center;
+  opacity:0;visibility:hidden;pointer-events:none;color:#2F2A25}
+.tidy-intro p{margin:0}
+.ti-name{display:inline-flex;align-items:center;gap:.3em;font:700 20px/1.2 var(--hand);color:#2F2A25}
+.ti-name .smile{width:.9em;height:.9em;flex:none;stroke:#E8762B} /* orange smile */
+.ti-role{margin-top:6px!important;font:500 14px/1.4 var(--font);color:#6B5A48}
+.ti-line{margin-top:10px!important;font:500 18px/1.5 var(--font);color:#2F2A25;white-space:nowrap}
+.ti-line .messy svg{top:82%}
+/* the sky that fades in behind everything while you scroll the board tidy (f.js) */
+.room-sky{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;
+  background:linear-gradient(180deg,#8FB8E3 0%,#B3D0EE 38%,#D6E5F3 68%,#F2E4D8 100%)}
+
+/* ---------- one cursor over the items: a blue arrow with a blue message (the item's data-say), replacing the normal cursor ---------- */
+@media (pointer:fine){
+  .bd [data-say],.bd [data-say] *{cursor:none!important}
+  .say{display:flex;align-items:flex-start;padding:0;border-radius:0;background:none;box-shadow:none;color:#2F74FF;
+    opacity:0;scale:1;transition:opacity .15s ease}
+  .say svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,30,120,.25))}
+  .say em{margin:18px 0 0 -2px;padding:7px 13px;border-radius:999px;background:#2F74FF;color:#fff;font:500 14px/1 var(--font);font-style:normal;white-space:nowrap;
+    box-shadow:0 6px 16px rgba(47,116,255,.25);transform-origin:0 0;transition:scale .3s cubic-bezier(.3,1.5,.5,1),opacity .2s ease}
+  .say.on{opacity:1}
+  .say.quiet em{opacity:0;scale:.8} /* while dragging: just the arrow */
+  .me-wrap .cur{display:none} /* the photo used its own cursor; the shared one does the job now */
+}
+/* the sky stays for the rest of the page once the board tidies (f.js) */
+.page-sky{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none;background:linear-gradient(180deg,#8FB8E3 0%,#B3D0EE 38%,#D6E5F3 68%,#F2E4D8 100%)}
+body{background:transparent}html{background:#FCFCFA} /* the page below the hero: a soft white (not pure #FFF) */
+.page-sky{display:none} /* sky only in the hero now; remove this line to let it run down the whole page again */
+/* hero starts as a soft sky: pale blue at the top fading to warm cream (her colours, from her screenshot) */
+.room{background:linear-gradient(180deg,#D3E4EE 0%,#DDEAEF 45%,#EAEEEA 75%,#F3EFE4 100%)}
+.room .cell{background:rgba(255,255,255,.22)}
+
+/* ---------- selected work: the same section as the Framer site ----------
+   the old folder-tab bands are in _f.css.folder-bands.bak */
+.work{padding-inline:0}
+.fws{max-width:1200px;margin:0 auto;padding:34px 0 80px}
+.sw-head{display:flex;flex-direction:column;align-items:center;text-align:center}
+.sw-head img{display:block;width:140px;height:74px}
+.sw-title{margin:24px 0 0;font:italic 400 32px/1.02 "Newsreader",serif;letter-spacing:-.015em;color:rgb(47,43,255)}
+.sw-sub{margin:8px 0 0;font:400 14px/1.2 "IBM Plex Mono",monospace;letter-spacing:-.01em;color:rgb(69,76,99)}
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:0 40px;margin-top:64px}
+.sw-card{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sw-media{position:relative;height:350px;overflow:hidden}
+.sw-media video{display:block;width:100%;height:100%;object-fit:cover}
+.sw-tags{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px}
+.sw-badge,.sw-ext{display:inline-flex;align-items:center;justify-content:center;height:34px;border-radius:999px;background:rgba(255,255,255,.88);color:rgb(20,24,42);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 2px rgba(20,24,42,.08);text-decoration:none;transition:transform .2s ease}
+.sw-badge{gap:8px;padding:0 14px;font:500 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.sw-badge i{width:6px;height:6px;border-radius:999px;background:rgb(20,24,42);opacity:.6}
+.sw-ext{width:34px}
+.sw-ext svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sw-badge:hover,.sw-ext:hover{transform:scale(1.04)}
+.sw-badge:focus-visible,.sw-ext:focus-visible{outline:2px solid rgb(47,43,255);outline-offset:2px}
+.sw-text{display:flex;flex-direction:column;gap:8px}
+.sw-text h3{margin:0;font:300 28px/1 "Newsreader",serif;letter-spacing:-.035em;color:rgb(47,43,255)}
+.sw-text p{margin:0;font:400 14px/1.65 "IBM Plex Mono",monospace;letter-spacing:-.01em;color:rgb(69,76,99)}
+@media (max-width:809px){.sw-grid{grid-template-columns:1fr;padding:0 20px}.sw-media{height:auto;aspect-ratio:548/350}}
+/* the whole card opens its case study: the title link stretches over the card; the badge and ↗ sit above it */
+.sw-card{position:relative}
+.sw-link{color:inherit;text-decoration:none}
+.sw-link::after{content:"";position:absolute;inset:0;z-index:1}
+.sw-tags{z-index:2}
+.sw-card:hover .sw-link{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.sw-card:has(.sw-link:focus-visible){outline:2px solid rgb(47,43,255);outline-offset:6px}
+.sw-link:focus-visible{outline:none}
+
+/* ---------- the work as big rows: video on one side, the case in short on the other (sides alternate) ----------
+   the two-column cards are in _f.css.grid-cards.bak */
+.sw-rows{display:flex;flex-direction:column;gap:96px;padding:0 40px;margin-top:64px}
+.sw-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+.sw-row.flip .sw-film{order:2}
+.sw-film{position:relative;display:block;border-radius:14px;overflow:hidden;background:#E9EEF0;aspect-ratio:16/11;
+  box-shadow:0 1px 2px rgba(60,40,20,.08),0 22px 44px -26px rgba(60,40,20,.35);transition:translate .35s cubic-bezier(.2,.7,.2,1)}
+.sw-film:hover{translate:0 -4px}
+.sw-film video{display:block;width:100%;height:100%;object-fit:cover}
+.sw-num{position:absolute;z-index:1;left:16px;top:12px;font:400 30px/1 var(--pen-hand);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.sw-info{min-width:0}
+.sw-kind{margin:0;font:700 18px/1.3 var(--hand);color:var(--pen)}
+.sw-kind b{font-weight:700;color:#2F2A25}
+.sw-info h3{margin:12px 0 0;font:600 clamp(28px,2.8vw,38px)/1.08 var(--font);letter-spacing:-.025em;color:#2F2A25;text-wrap:balance}
+.sw-info h3 a{color:inherit;text-decoration:none}
+.sw-info h3 a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.sw-intro{margin:14px 0 0;font:400 16px/1.6 var(--font);color:#6B5A48;text-wrap:pretty}
+.sw-facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:20px 0 0}
+.sw-facts dt{font:700 14px/1.2 var(--hand);color:var(--pen)}
+.sw-facts dd{margin:3px 0 0;font:500 14px/1.3 var(--font);color:#2F2A25}
+.sw-dh{margin:22px 0 0;font:700 15px/1.2 var(--hand);color:#6B5A48}
+.sw-dec{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.sw-dec li{position:relative;padding-left:22px;font:500 15px/1.4 var(--font);color:#2F2A25}
+.sw-dec li::before{content:"";position:absolute;left:0;top:.68em;width:12px;height:2px;border-radius:2px;background:var(--pen)}
+.sw-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:26px 0 0}
+.sw-read{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;background:#2F2A25;color:#FBFCF0;font:500 15px/1 var(--font);text-decoration:none}
+.sw-read svg{width:28px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s ease}
+.sw-read:hover svg{translate:4px 0}
+.sw-live{font:500 15px/1 var(--font);color:#2F2A25;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.sw-read:focus-visible,.sw-live:focus-visible,.sw-info h3 a:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:860px){
+  .sw-rows{gap:64px;padding:0 20px;margin-top:40px}
+  .sw-row{grid-template-columns:1fr;gap:20px}
+  .sw-row.flip .sw-film{order:0}
+}
+
+/* ---------- the work as stacked folders (big rows: _f.css.big-rows.bak) ----------
+   each folder keeps the page's side padding; its tab sits a little further right than the last one,
+   so when they stack every tab stays in view */
+.pf-stack{display:flex;flex-direction:column;gap:28px;padding:0 40px;margin-top:56px}
+.pf{position:relative;padding-top:52px;filter:drop-shadow(0 -6px 16px rgba(60,40,20,.08))}
+.pf-tab{position:absolute;top:0;left:calc(var(--i) * 23%);height:56px;margin:0;padding:0 34px;display:flex;align-items:center;
+  font:500 19px/1 var(--font);color:var(--ink);white-space:nowrap;isolation:isolate}
+.pf-tab::before{content:"";position:absolute;inset:0 0 -6px;z-index:-1;background:var(--bg);border-radius:18px 18px 0 0;
+  transform:perspective(60px) rotateX(9deg);transform-origin:bottom}
+.pf-body{position:relative;background:var(--bg);color:var(--ink);border-radius:0 26px 26px 26px;padding:44px 48px 48px;
+  display:flex;flex-direction:column;gap:34px}
+.pf:not(.pf-first) .pf-body{border-radius:26px}
+.pf-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:24px 56px;align-items:start;padding-bottom:30px;border-bottom:1.5px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.pf h3{margin:0;font:600 clamp(52px,7vw,96px)/.95 var(--font);letter-spacing:-.045em}
+.pf h3 a{color:inherit;text-decoration:none}
+.pf h3 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+.pf-sub{margin:14px 0 0;font:400 clamp(19px,1.9vw,26px)/1.25 var(--font);letter-spacing:-.02em;opacity:.85}
+.pf-side{display:flex;flex-direction:column;gap:22px;min-width:0;max-width:440px}
+.pf-facts{display:grid;grid-template-columns:auto 1fr;gap:8px 28px;margin:0}
+.pf-facts div{display:contents}
+.pf-facts dt{font:700 16px/1.3 var(--hand);opacity:.7}
+.pf-facts dd{margin:0;font:600 15px/1.35 var(--font)}
+.pf-strip{overflow:hidden;padding:9px 0;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.pf-strip>div{display:flex;width:max-content;animation:pfStrip 22s linear infinite}
+.pf-strip span{padding:0 14px;font:600 14px/1 var(--font);white-space:nowrap}
+.pf-strip span::after{content:"·";margin-left:28px;opacity:.5}
+@keyframes pfStrip{to{translate:-50% 0}}
+.pf-bottom{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:40px;align-items:start}
+.pf-say>p:first-child{margin:0;font:500 17px/1.6 var(--font)}
+.pf-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:24px 0 0}
+.pf-read{display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 15px/1 var(--font);text-decoration:none}
+.pf-read svg{width:28px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s ease}
+.pf-read:hover svg{translate:4px 0}
+.pf-live{font:500 15px/1 var(--font);color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.pf-read:focus-visible,.pf-live:focus-visible,.pf h3 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.pf-media{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+.pf-film,.pf-shot{display:block;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.55);aspect-ratio:4/3}
+.pf-film video{display:block;width:100%;height:100%;object-fit:cover}
+.pf-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.pf-shot.phone img{object-fit:contain;padding:10px 0}
+@media (min-width:900px){ .pf{min-height:calc(100vh - 110px)} .pf-body{min-height:calc(100vh - 170px)} }
+@media (max-width:899px){
+  .pf-stack{padding:0 16px;gap:20px}
+  .pf{padding-top:46px}
+  .pf-tab{left:0;height:48px;padding:0 24px;font-size:16px}
+  .pf-body,.pf:not(.pf-first) .pf-body{border-radius:0 20px 20px 20px;padding:26px 22px 28px;gap:24px}
+  .pf-top,.pf-bottom{grid-template-columns:1fr}
+  .pf-media{grid-template-columns:1fr}
+  .pf-shot{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pf-strip>div{animation:none}}
+/* the tab flows into its folder with small curved joins (no hard corner where they meet) */
+.pf-tab::after{content:"";position:absolute;right:-20px;bottom:4px;width:20px;height:20px;
+  background:radial-gradient(circle at 100% 0,transparent 19.5px,var(--bg) 20px)}
+.pf::before{content:"";position:absolute;z-index:1;top:32px;left:calc(var(--i) * 23% - 20px);width:20px;height:20px;
+  background:radial-gradient(circle at 0 0,transparent 19.5px,var(--bg) 20px)}
+.pf.pf-first::before{display:none}
+.pf-tab{z-index:1}
+@media (max-width:899px){.pf::before{display:none}.pf-tab::after{bottom:-2px}}
+/* straight-sided tab so its curved joins meet the folder without a sliver */
+.pf-tab::before{transform:none;border-radius:16px 16px 0 0}
+.pf-tab::after{right:-16px;width:16px;height:16px;background:radial-gradient(circle at 100% 0,transparent 15.5px,var(--bg) 16px)}
+.pf::before{top:36px;left:calc(var(--i) * 23% - 16px);width:16px;height:16px;background:radial-gradient(circle at 0 0,transparent 15.5px,var(--bg) 16px)}
+/* a quieter project header: the name at a modest size, the one-line story in the same italic serif as "Some of my work"
+   (the big 52–96px names are in _f.css.big-title.bak) */
+.pf h3{font:600 clamp(28px,2.6vw,36px)/1.1 var(--font);letter-spacing:-.025em}
+.pf h3 a:hover{text-decoration-thickness:2px;text-underline-offset:6px}
+.pf-sub{margin:10px 0 0;font:italic 400 clamp(20px,1.9vw,25px)/1.3 "Newsreader",serif;letter-spacing:-.01em;opacity:.9}
+.pf-top{align-items:center;padding-bottom:26px}
+/* every folder as tall as the tallest one (f.js measures it into --pf-h) */
+@media (min-width:900px){ .pf-body{min-height:max(calc(100vh - 170px),var(--pf-h,0px))} }
+/* the work heading in the same hand as "A little more about me", sitting on the folders' left edge
+   (the peeking girl, blue italic and typewriter line are in _f.js.peek-header.bak / _f.css.peek-header.bak) */
+.sw-head{align-items:flex-start;text-align:left;padding:0 40px}
+.sw-title{margin:0;font:700 clamp(26px,3vw,34px)/1.1 var(--hand);letter-spacing:0;color:var(--ink)}
+.pf-stack{margin-top:28px}
+@media (max-width:899px){.sw-head{padding:0 16px}}
+/* section headings in Inter Tight, like the case-study headings (the handwritten ones are in _f.css.hand-headers.bak) */
+.sw-title,.about h2,.fw h3{font:600 clamp(28px,3vw,38px)/1.1 var(--font);letter-spacing:-.025em;color:var(--ink)}
+/* the tabs sit side by side across the top with no gaps between them, each a quarter of the folder's width
+   (the spaced-out tabs are in _f.css.spaced-tabs.bak) */
+@media (min-width:900px){
+  .pf-tab{left:calc(var(--i) * 25%);width:25%;box-sizing:border-box}
+  .pf::before,.pf.pf-last .pf-tab::after{display:none}
+  .pf.pf-last .pf-body{border-radius:26px 0 26px 26px}
+}
+/* the work title, after her reference: a small label, then a big three-line statement with the last line quieter.
+   The words are her own ("messy things feel simple", "results you can measure"); the one-line title is in _f.js.plain-title.bak */
+.sw-kick{margin:0 0 22px;font:500 15px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:#6B5A48}
+.sw-title{font:700 clamp(40px,5.2vw,68px)/1.08 var(--font);letter-spacing:-.035em;color:var(--ink)}
+.sw-title span{color:color-mix(in srgb,var(--ink) 32%,#FCFCFA)}
+.pf-stack{margin-top:56px}
+@media (max-width:899px){.sw-kick{margin-bottom:16px;font-size:13px}.pf-stack{margin-top:36px}}
+/* the row of tabs stops short of the right edge, so every folder keeps its rounded top-right corner
+   (the row that ran to the edge is in _f.css.full-row-tabs.bak) */
+@media (min-width:900px){
+  .pf-tab{left:calc(var(--i) * (100% - 44px) / 4);width:calc((100% - 44px) / 4)}
+  .pf.pf-last .pf-tab::after{display:block}
+  .pf.pf-last .pf-body{border-radius:26px}
+}
+/* a calmer work title, with more room before the folders (the bigger one is in _f.css.big-statement.bak) */
+.sw-title{font-size:clamp(30px,3.4vw,44px);line-height:1.12;letter-spacing:-.03em}
+.pf-stack{margin-top:96px}
+@media (max-width:899px){.pf-stack{margin-top:56px}}
+/* dragging moves an item by its margin (from its spot on the board), because the scroll animation takes over "translate" */
+.bd>.item{translate:none;margin:var(--dy,0px) 0 0 var(--dx,0px)}
+@keyframes tug{40%{translate:0 3px}}
+@keyframes bob{50%{translate:0 -3px}}
+/* after the work, the page goes back to the hero's sky: it fades in from the white under the folders
+   (the plain white version is in _f.css.white-about.bak) */
+.about::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);
+  background:linear-gradient(180deg,#FCFCFA 0%,#E6EEF0 22%,#DDEAEF 55%,#D3E4EE 100%)}
+main{overflow-x:clip} /* the full-width sky behind the about section must not stick out past the page edge */
+/* the same soap bubbles float through the sky after the work, across the full width and behind the words */
+.bubbles.bubbles-sky{inset:0 calc(50% - 50vw);z-index:-1}
+/* each book can be picked up on its own (both used to move together: _index.html.books-together.bak) */
+.o-books img.drag{pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none;margin:var(--dy,0px) 0 0 var(--dx,0px)}
+.o-books img.drag.dragging{cursor:grabbing;z-index:2}
+
+/* ---------- the work as a sideways scroll (the stacked folders' styles above stay for _f.js.folders.bak) ---------- */
+.hs{margin-top:72px}
+.hs-track{display:flex;gap:32px;padding:0 40px;width:max-content}
+.hs-card{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:44px;align-items:center;
+  width:min(1120px,calc(100vw - 160px));height:min(580px,calc(100vh - 190px));padding:44px 48px;border-radius:28px;background:var(--bg);color:var(--ink)}
+.hs-num{margin:0;font-size:14px;letter-spacing:.06em;opacity:.7}
+.hs-card h3{margin:12px 0 6px;font:600 clamp(30px,3.2vw,44px)/1.05 var(--font);letter-spacing:-.035em}
+.hs-card h3 a{color:inherit;text-decoration:none}
+.hs-card h3 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.hs-story{margin:0;font:italic 400 clamp(19px,1.7vw,23px)/1.3 "Newsreader",serif;opacity:.9}
+.hs-intro{margin:20px 0 18px;max-width:44ch;font:500 16px/1.6 var(--font)}
+.hs-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;margin:0 0 26px;font-size:15px}
+.hs-facts div{display:contents}
+.hs-facts dt{opacity:.7}.hs-facts dd{margin:0;font-weight:600}
+.hs-acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:0}
+.hs-read{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500;text-decoration:none;transition:gap .3s}
+.hs-read svg{width:28px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hs-read:hover{gap:16px}
+.hs-live{color:inherit;font-weight:500;text-underline-offset:5px}
+.hs-media{display:block;height:100%;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.55)}
+.hs-media video{display:block;width:100%;height:100%;object-fit:cover}
+.hs-bar{width:min(400px,50vw);height:3px;margin:36px auto 0;border-radius:3px;background:rgba(47,42,37,.12);overflow:hidden}
+.hs-bar span{display:block;width:100%;height:100%;background:#2F2A25;transform-origin:left;scale:0 1}
+.hs-read:focus-visible,.hs-live:focus-visible,.hs-card h3 a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (min-width:900px){ .hs{height:100vh;display:flex;flex-direction:column;justify-content:center;margin-top:24px;overflow:hidden} }
+@media (max-width:899px){
+  .hs{margin-top:40px}
+  .hs-track{flex-direction:column;width:auto;padding:0 16px;gap:20px}
+  .hs-card{width:auto;height:auto;grid-template-columns:1fr;gap:24px;padding:26px 22px}
+  .hs-media{height:auto;aspect-ratio:16/10;order:-1}
+  .hs-bar{display:none}
+}
+/* "See all projects", under the sideways cards, goes to projects/index.html */
+.hs-all{margin:28px 0 0;text-align:center}
+.hs-all a{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border:1.5px solid #2F2A25;border-radius:999px;color:#2F2A25;font-weight:500;text-decoration:none;transition:gap .3s,background .25s,color .25s}
+.hs-all a svg{width:28px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hs-all a:hover{gap:16px;background:#2F2A25;color:#FCFCFA}
+.hs-all a:focus-visible{outline:2px solid #2F2A25;outline-offset:3px}
+@media (max-width:899px){.hs-all{margin-top:32px}}
+/* the sideways cards grow to hold all their content (they had a fixed height, so text spilled out on short screens) */
+@media (min-width:900px){
+  .hs-card{height:auto;min-height:min(520px,calc(100vh - 230px));align-items:center}
+  .hs-media{height:auto;aspect-ratio:16/11}
+  .hs-track{align-items:stretch}
+}
+@media (min-width:900px) and (max-height:820px){
+  .hs-card{padding:30px 36px;gap:36px}
+  .hs-card h3{margin-top:8px;font-size:clamp(28px,2.6vw,36px)}
+  .hs-story{font-size:19px}
+  .hs-intro{margin:14px 0 14px;font-size:15px;line-height:1.5}
+  .hs-facts{margin-bottom:18px;font-size:14px;gap:4px 20px}
+  .hs-read{padding:10px 18px}
+  .hs-bar{margin-top:22px}
+  .hs-all{margin-top:18px}
+}
+/* "Some of my work" in the handwriting, like the small labels on the case-study pages */
+.sw-kick{margin:0 0 14px;font:700 22px/1.2 var(--hand);letter-spacing:0;text-transform:none;color:var(--pen)}
+@media (max-width:899px){.sw-kick{font-size:19px;margin-bottom:10px}}
+/* "See all projects" sits to the right of the work title, level with its last line */
+.sw-head{flex-direction:row;justify-content:space-between;align-items:flex-end;gap:24px 40px;flex-wrap:wrap}
+.sw-head .hs-all{margin:0 0 6px}
+@media (max-width:899px){.sw-head{flex-direction:column;align-items:flex-start}.sw-head .hs-all{margin:4px 0 0}}
+.sw-kick{color:#6B5A48} /* "Some of my work" in the soft brown, not the pen blue */
+
+/* ---------- the All projects pop-up: the full width of the page, sliding up from the bottom ---------- */
+.ap-pop{position:fixed;inset:auto 0 0 0;width:100vw;max-width:100vw;height:calc(100dvh - 28px);max-height:none;margin:0;padding:0;border:0;
+  border-radius:28px 28px 0 0;background:#FCFCFA;color:#2F2A25;overflow-y:auto;overscroll-behavior:contain;
+  animation:apUp .45s cubic-bezier(.2,.8,.25,1)}
+.ap-pop.closing{animation:apDown .28s cubic-bezier(.5,0,.75,0) forwards}
+.ap-pop::backdrop{background:rgba(47,42,37,.42);animation:apFade .35s ease}
+.ap-pop.closing::backdrop{animation:apFade .28s ease reverse forwards}
+@keyframes apUp{from{translate:0 100%}}
+@keyframes apDown{to{translate:0 100%}}
+@keyframes apFade{from{opacity:0}}
+html.pop-open{overflow:hidden}
+.ap-pop-in{max-width:1200px;margin:0 auto;padding:48px 40px 80px}
+.ap-pop-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:-48px -40px 28px;padding:40px 40px 20px;background:#FCFCFA}
+.ap-pop-head h2{margin:0;font:600 clamp(30px,3.4vw,44px)/1.1 var(--font);letter-spacing:-.03em;color:#2F2A25}
+.ap-pop-count{margin:6px 0 0;font-size:15px;color:#6B5A48}
+.ap-pop-x{display:grid;place-items:center;width:48px;height:48px;border:1.5px solid #2F2A25;border-radius:50%;background:none;color:#2F2A25;cursor:pointer;transition:background .25s,color .25s,rotate .3s}
+.ap-pop-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.ap-pop-x:hover{background:#2F2A25;color:#FCFCFA;rotate:90deg}
+.ap-pop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0;padding:0;list-style:none}
+.ap-pop-card{display:flex;flex-direction:column;height:100%;padding:14px;border-radius:26px;background:var(--bg);color:var(--ink);text-decoration:none;transition:translate .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+.ap-pop-card:hover{translate:0 -6px;box-shadow:0 22px 40px rgba(40,50,60,.12)}
+.ap-pop-media{display:block;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.55)}
+.ap-pop-media video{display:block;width:100%;height:100%;object-fit:cover}
+.ap-pop-text{display:flex;flex-direction:column;flex:1;padding:22px 14px 12px}
+.ap-pop-kind{font-size:14px;opacity:.75}
+.ap-pop-name{margin-top:6px;font:600 clamp(26px,2.6vw,34px)/1.1 var(--font);letter-spacing:-.03em}
+.ap-pop-story{margin-top:4px;font:italic 400 20px/1.3 "Newsreader",serif;opacity:.9}
+.ap-pop-facts{display:flex;flex-wrap:wrap;gap:6px 20px;margin:18px 0 24px;font-size:14px}
+.ap-pop-facts b{font-weight:400;opacity:.7;margin-right:4px}
+.ap-pop-go{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-top:auto;padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;transition:gap .3s}
+.ap-pop-go svg{width:28px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ap-pop-card:hover .ap-pop-go{gap:16px}
+.ap-pop-card:focus-visible,.ap-pop-x:focus-visible{outline:2px solid #2F2A25;outline-offset:4px}
+@media (max-width:760px){
+  .ap-pop{height:calc(100dvh - 16px);border-radius:22px 22px 0 0}
+  .ap-pop-in{padding:32px 16px 56px}
+  .ap-pop-head{margin:-32px -16px 20px;padding:26px 16px 16px}
+  .ap-pop-grid{grid-template-columns:1fr;gap:20px}
+  .ap-pop-text{padding:18px 8px 8px}
+}
+@media (prefers-reduced-motion:reduce){.ap-pop,.ap-pop::backdrop,.ap-pop.closing,.ap-pop.closing::backdrop{animation:none}.ap-pop-card,.ap-pop-go,.ap-pop-x{transition:none}}
+
+/* bigger orange smile next to the name */
+.ti-name .smile{width:1.4em;height:1.4em;stroke-width:2.2}
+
+/* ---------- the footer: the hero's sky comes back, with my contact details (the old about section is in _index.html.about.bak) ---------- */
+.foot{position:relative;z-index:2;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:92vh;padding:140px 40px 28px;
+  background:linear-gradient(180deg,#FCFCFA 0%,#E6EEF0 22%,#DDEAEF 55%,#D3E4EE 100%);color:#2F2A25}
+.foot .bubbles.bubbles-sky{inset:0}
+.foot-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:900px;margin:0 auto}
+.foot-kick{margin:0 0 14px;font:700 22px/1.2 var(--hand);color:#6B5A48}
+.foot h2{margin:0;font:600 clamp(36px,5.2vw,68px)/1.05 var(--font);letter-spacing:-.035em;color:#2F2A25}
+.foot h2 span{color:#7D8F9C}
+.foot-note{display:inline-flex;align-items:center;gap:10px;margin:28px 0 0;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.6);font:500 14px/1 var(--font);color:#2F2A25}
+.foot-note i{width:8px;height:8px;border-radius:50%;background:#3BA55C;box-shadow:0 0 0 4px rgba(59,165,92,.18)}
+.foot-mail{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;margin:44px 0 0}
+.foot-mail a{font:500 clamp(22px,2.6vw,32px)/1.2 var(--font);letter-spacing:-.02em;color:#2F2A25;text-decoration:none;
+  background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;padding-bottom:4px;transition:background-size .35s cubic-bezier(.2,.8,.2,1)}
+.foot-mail a:hover,.foot-mail a:focus-visible{background-size:100% 1.5px}
+.foot-copy{margin-left:10px}.foot-copy svg{width:20px;height:20px}
+.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:32px 0 0;padding:0;list-style:none}
+.foot-links a{display:inline-flex;align-items:center;height:46px;padding:0 22px;border:1.5px solid #2F2A25;border-radius:999px;font:500 15px/1 var(--font);color:#2F2A25;text-decoration:none;transition:background .25s,color .25s}
+.foot-links a:hover,.foot-links a:focus-visible{background:#2F2A25;color:#FCFCFA}
+.foot-base{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1200px;width:100%;margin:80px auto 0;padding-top:22px;
+  border-top:1px solid rgba(47,42,37,.15);font-size:14px;color:#5C6670}
+.foot-base a{color:inherit;text-decoration:none}.foot-base a:hover{color:#2F2A25;text-decoration:underline}
+.foot a:focus-visible,.foot button:focus-visible{outline:2px solid #2F2A25;outline-offset:4px}
+@media (max-width:760px){
+  .foot{min-height:auto;padding:96px 20px 28px}
+  .foot-base{flex-direction:column;gap:8px;margin-top:64px;text-align:center}
+}
+/* a hand that waves next to "say hi": a few quick waves, then a rest */
+.wave{display:inline-block;margin-left:4px;font-size:1.15em;transform-origin:70% 80%;animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{0%,60%,100%{rotate:0deg}10%{rotate:16deg}20%{rotate:-8deg}30%{rotate:16deg}40%{rotate:-4deg}50%{rotate:10deg}}
+@media (prefers-reduced-motion:reduce){.wave{animation:none}}
+/* the sound button in the site's colours: frosted white over the sky, dark ink (the cream one is in _f.css.cream-sound.bak) */
+.snd{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.55);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);
+  color:#2F2A25;box-shadow:0 6px 18px rgba(40,60,80,.1);transition:background .25s,color .25s}
+.snd:hover{background:#2F2A25;color:#FCFCFA}
+.snd:focus-visible{outline:2px solid #2F2A25;outline-offset:3px}

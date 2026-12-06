@@ -1,0 +1,22 @@
+/* The all-projects page: the case-study hero, then a two-column grid of project cards. */
+.ap-count{margin:8px 0 22px;font-size:15px;color:var(--soft)}
+.ap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 120px;padding:0;list-style:none}
+.ap-card{display:flex;flex-direction:column;height:100%;padding:14px;border-radius:26px;background:var(--bg);color:var(--ink);text-decoration:none;
+  transition:translate .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+.ap-card:hover{translate:0 -6px;box-shadow:0 22px 40px rgba(40,50,60,.12)}
+.ap-media{display:block;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.55)}
+.ap-media video{display:block;width:100%;height:100%;object-fit:cover}
+.ap-text{display:flex;flex-direction:column;flex:1;padding:22px 14px 12px}
+.ap-kind{font-size:14px;opacity:.75}
+.ap-name{margin-top:6px;font:600 clamp(26px,2.6vw,34px)/1.1 var(--font);letter-spacing:-.03em}
+.ap-story{margin-top:4px;font:italic 400 20px/1.3 "Newsreader",serif;opacity:.9}
+.ap-facts{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:18px;font-size:14px}
+.ap-facts b{font-weight:400;opacity:.7;margin-right:4px}
+.ap-go{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-top:auto;padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font-size:15px;font-weight:500;transition:gap .3s}
+.ap-facts{margin-bottom:24px}
+.ap-go svg{width:28px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ap-card:hover .ap-go{gap:16px}
+.ap-card:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+@media (max-width:760px){ .ap-grid{grid-template-columns:1fr;gap:20px;margin-bottom:80px} .ap-text{padding:18px 8px 8px} }
+@media (prefers-reduced-motion:reduce){ .ap-card,.ap-go{transition:none} }

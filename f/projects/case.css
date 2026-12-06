@@ -1,0 +1,120 @@
+/* Case study pages, in Direction F's look:
+   Inter Tight for reading, Unkempt (hand-drawn) for headings, the pen blue for small accents,
+   the hero's soft sky over a faint mint grid, then soft white; tape and sticky notes from the board. */
+*{box-sizing:border-box}
+html,body{margin:0}
+:root{--font:"Inter Tight","Helvetica Neue",Arial,sans-serif;--hand:"Unkempt",cursive;--pen-hand:"Nothing You Could Do",cursive;
+  --ink:#2F2A25;--soft:#6B5A48;--pen:#3E6DB5;--page:#FCFCFA;--gl:rgba(110,185,165,.28);--rule:rgba(47,42,37,.12)}
+html{background:var(--page);overflow-x:clip}
+body{color:var(--ink);font:400 17px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ol,ul,figure,blockquote{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:4px}
+
+/* back to the work: a dark tab hanging from the top, like the menu on the home page */
+.cs-back{position:fixed;top:0;left:50%;translate:-50% 0;z-index:20;display:flex;align-items:center;gap:10px;height:46px;padding:0 22px;
+  border-radius:0 0 16px 16px;background:#2F2A25;color:#F6F1E7;font:500 15px/1 var(--font);text-decoration:none}
+.cs-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:translate .25s ease}
+.cs-back:hover svg{translate:-3px 0}
+
+.cs-wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+
+/* hero: the sky from the home page with the mint grid on top */
+.cs-hero{position:relative;padding:120px 0 72px;text-align:center}
+.cs-hero::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw);
+  background:linear-gradient(var(--gl) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--gl) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(180deg,#D3E4EE 0%,#DDEAEF 45%,#EAEEEA 75%,var(--page) 100%)}
+.cs-kicker{font:700 20px/1.2 var(--hand);color:var(--pen)}
+.cs-hero h1{max-width:15ch;margin:14px auto 0;font:600 clamp(40px,6vw,72px)/1.02 var(--font);letter-spacing:-.03em;text-wrap:balance}
+.cs-intro{max-width:620px;margin:22px auto 0;font-size:19px;color:var(--soft);text-wrap:pretty}
+.cs-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 36px;margin-top:36px}
+.cs-facts div{text-align:left}
+.cs-facts dt{font:700 15px/1.2 var(--hand);color:var(--pen)}
+.cs-facts dd{margin-top:4px;font-size:15px;font-weight:500}
+.cs-film{position:relative;width:min(860px,100%);margin:56px auto 0;padding:12px;background:#fff;rotate:-1deg;
+  box-shadow:0 1px 2px rgba(60,40,20,.08),0 18px 40px -18px rgba(60,40,20,.28)}
+.cs-film video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#E9EEF0}
+
+.tape{position:absolute;z-index:2;width:120px;height:30px;left:50%;top:-14px;translate:-50% 0;rotate:-3deg;pointer-events:none;
+  background:rgba(240,214,170,.78);box-shadow:0 1px 2px rgba(60,40,20,.12);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 4px,transparent 4px 9px);
+  clip-path:polygon(3% 0,97% 0,93% 20%,99% 40%,94% 60%,99% 80%,95% 100%,4% 100%,0 80%,5% 60%,1% 40%,6% 20%)}
+
+/* the story: screens stay put on the left, the chapters scroll on the right */
+.cs-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;padding:48px 0 40px}
+.cs-side{position:sticky;top:90px;align-self:start}
+.cs-screens{position:relative;height:min(68vh,620px);border-radius:14px;background:#E6EEF1;overflow:hidden}
+.cs-screens img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:22px;opacity:0;transition:opacity .6s cubic-bezier(.2,.7,.2,1)}
+.cs-screens.phone img{padding:28px 0}
+.cs-screens img.on{opacity:1}
+.cs-screens.video{height:auto}
+.cs-screens video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.cs-cap{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font:700 16px/1.3 var(--hand);color:var(--soft)}
+.cs-cap #csCount{color:var(--pen)}
+
+.cs-chs{display:flex;flex-direction:column;gap:22vh;padding:8vh 0 14vh}
+.cs-ch{opacity:.3;transition:opacity .5s cubic-bezier(.2,.7,.2,1)}
+.cs-ch.on{opacity:1}
+.cs-n{display:flex;align-items:baseline;gap:12px;font:700 17px/1 var(--hand);color:var(--soft)}
+.cs-n b{font:400 30px/1 var(--pen-hand);color:var(--pen)}
+.cs-ch h3{margin-top:14px;font:600 30px/1.15 var(--font);letter-spacing:-.02em;text-wrap:balance}
+.cs-ch blockquote{margin-top:14px;font:700 30px/1.25 var(--hand);color:var(--ink);text-wrap:balance}
+.cs-ch>p:not(.cs-n){margin-top:14px;color:var(--soft)}
+.cs-ch ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:var(--soft)}
+.cs-ch li{position:relative;padding-left:26px}
+.cs-ch li::before{content:"";position:absolute;left:0;top:.75em;width:14px;height:2px;border-radius:2px;background:var(--pen)}
+.cs-ch .cs-avoid{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:12px;color:var(--soft)}
+.cs-avoid span{font:700 15px/1 var(--hand);color:#B65A44}
+.cs-avoid s{text-decoration-color:rgba(182,90,68,.7);text-decoration-thickness:1.5px}
+.cs-ch .cs-tag{display:inline-block;margin-top:16px;padding:4px 12px;border-radius:999px;background:#E9F0F6;color:var(--pen);font:500 13px/1.4 var(--font)}
+
+/* the closing sections */
+.cs-block{padding:72px 0;border-top:1px solid var(--rule);text-align:center}
+.cs-label{font:700 17px/1.2 var(--hand);color:var(--pen)}
+.cs-block h2{max-width:22ch;margin:10px auto 0;font:600 clamp(28px,3.4vw,40px)/1.1 var(--font);letter-spacing:-.025em;text-wrap:balance}
+.cs-block>h2:first-child{margin-top:0}
+.cs-flow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px;margin:0 0 36px;padding:0;list-style:none}
+.cs-outcome .cs-flow{margin:40px 0 0}
+.cs-flow li:not(.a){padding:9px 16px;border:1.5px solid var(--rule);border-radius:999px;background:#fff;font:500 15px/1.2 var(--font)}
+.cs-flow li:nth-last-child(1){background:var(--pen);border-color:var(--pen);color:#fff}
+.cs-arrow{width:34px;height:14px;fill:none;stroke:var(--pen);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cs-shot{width:min(760px,100%);margin:40px auto 0}
+.cs-shot img{display:block;width:100%;height:auto;border-radius:12px}
+.cs-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 64px;margin-top:40px}
+.cs-stats dt{font:400 64px/1 var(--pen-hand);color:var(--pen)}
+.cs-stats dd{margin-top:8px;font:700 16px/1 var(--hand);color:var(--soft)}
+.cs-notes{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:900px;margin:56px auto 0;text-align:left}
+.cs-note{position:relative;padding:34px 28px 28px;color:#3A3027;box-shadow:0 1px 2px rgba(60,40,20,.08),0 14px 30px -16px rgba(60,40,20,.3)}
+.cs-note.blue{background:#B9D4E6;rotate:-1.2deg}
+.cs-note.peach{background:#F4B09A;rotate:1.2deg}
+.cs-note .cs-label{color:#3A3027}
+.cs-note h3{margin-top:8px;font:600 21px/1.25 var(--font);letter-spacing:-.01em}
+.cs-note p:last-child{margin-top:10px;font-size:16px}
+.cs-princ{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:36px;margin:44px 0 0;padding:0;list-style:none;text-align:left}
+.cs-princ b{font:400 28px/1 var(--pen-hand);color:var(--pen)}
+.cs-princ h3{margin-top:10px;font:600 19px/1.25 var(--font)}
+.cs-princ p{margin-top:8px;font-size:16px;color:var(--soft)}
+.cs-end{max-width:720px;margin:56px auto 0;color:var(--soft)}
+.cs-end b{color:var(--ink);font-weight:600}
+
+.cs-next{display:block;padding:64px 0 96px;border-top:1px solid var(--rule);text-align:center;text-decoration:none}
+.cs-next span{font:700 18px/1 var(--hand);color:var(--pen)}
+.cs-next strong{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:14px;font:600 clamp(24px,3.2vw,38px)/1.15 var(--font);letter-spacing:-.025em}
+.cs-next .cs-arrow{width:44px;height:18px;transition:translate .25s ease}
+.cs-next:hover .cs-arrow{translate:6px 0}
+
+@media (max-width:860px){
+  .cs-wrap{padding:0 20px}
+  .cs-hero{padding-top:96px}
+  .cs-film{rotate:0deg}
+  .cs-facts{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;max-width:340px;margin-inline:auto}
+  .cs-story{grid-template-columns:1fr;gap:28px}
+  .cs-side{top:46px;z-index:2;padding:10px 0;background:var(--page)}
+  .cs-screens{height:34vh}
+  .cs-screens.video video{aspect-ratio:16/9}
+  .cs-cap{font-size:14px}
+  .cs-chs{gap:12vh;padding:4vh 0 10vh}
+  .cs-ch h3,.cs-ch blockquote{font-size:24px}
+  .cs-notes{grid-template-columns:1fr;gap:32px}
+}
+@media (prefers-reduced-motion:reduce){.cs-ch,.cs-screens img{transition:none}}
