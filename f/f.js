@@ -20,10 +20,10 @@
      the old folder-tab bands are in _f.js.folder-bands.bak */
   const FU = "https://framerusercontent.com/assets/";
   const WORK = [
-    { id: "mal", name: "Mal Islamic Banking", meta: "iOS · chat assistant", video: FU + "DseFFjj2aOw4T2TTvF2vxCZhaA.mp4", link: "https://www.figma.com/make/NBU2WDhc4FKAUPhzw1faJY/Animated-Search-Bar-Prototype?t=IzOxJSL4trxORaGS-1" },
-    { id: "agriuber", name: "Agriuber", meta: "B2B. B2C. Marketplace", video: FU + "JkgkVLuVuNn8JGpw7GIynv6y0.mp4", link: "https://via-basket.com/en" },
-    { id: "foot-champz", name: "Foot Champz", meta: "iOS · Football community app", video: FU + "BoJjatfbjQp8mLYk6XO4DA3DSF8.mp4", link: "https://apps.apple.com/eg/app/champz-play-football/id6738053223" },
-    { id: "webops", name: "WebOps", meta: "Web app · Support tickets", video: FU + "ReC0OHPVvjXqTGkVACawi4cc3o.mp4", link: "https://app.thewebops.com/confirmation" },
+    { id: "mal", name: "Mal Islamic Banking", status: ["Design challenge", "idea"], solved: "Showed users what changed in their spending", desc: "An AI assistant for a digital bank in the UAE that answers “How is my spending this month?”", problem: "Monthly totals didn't say if it was a good month", meta: "iOS · chat assistant", video: FU + "DseFFjj2aOw4T2TTvF2vxCZhaA.mp4", link: "https://www.figma.com/make/NBU2WDhc4FKAUPhzw1faJY/Animated-Search-Bar-Prototype?t=IzOxJSL4trxORaGS-1" },
+    { id: "agriuber", name: "Agriuber", status: ["Live", "live"], solved: "Made buying fresh food online feel reliable", desc: "A customer website and four dashboards that get fresh produce from local vendors to the door.", problem: "Buying fresh food online felt like a gamble", meta: "B2B. B2C. Marketplace", video: FU + "JkgkVLuVuNn8JGpw7GIynv6y0.mp4", link: "https://via-basket.com/en" },
+    { id: "foot-champz", name: "Foot Champz", status: ["Live on the App Store", "live"], solved: "Made the app's purpose clear to new players", desc: "The first minutes of a football community app in Qatar: splash, onboarding and sign-up.", problem: "New players couldn't tell what the app was for", meta: "iOS · Football community app", video: FU + "BoJjatfbjQp8mLYk6XO4DA3DSF8.mp4", link: "https://apps.apple.com/eg/app/champz-play-football/id6738053223" },
+    { id: "webops", name: "WebOps", status: ["Live", "live"], solved: "Let users see where their request stands", desc: "A support-ticket flow inside a platform for building and hosting web apps.", problem: "Users couldn't tell if anyone saw their request", meta: "Web app · Support tickets", video: FU + "ReC0OHPVvjXqTGkVACawi4cc3o.mp4", link: "https://app.thewebops.com/confirmation" },
   ];
   /* the work as a sideways scroll: on a wide screen the section holds still and the projects slide past, one big card at a time.
      (The stacked folders are in _f.js.folders.bak, the big rows in _f.js.big-rows.bak, the two-column cards in _f.js.grid-cards.bak.)
@@ -37,12 +37,8 @@
     const facts = (c.facts || []).filter(([k]) => k !== "Client").slice(0, 3);
     return `<article class="hs-card" id="work-${p.id}" style="--bg:${bg};--ink:${ink}" aria-labelledby="hs-${p.id}">
       <div class="hs-text">
-        <p class="hs-num">${String(i + 1).padStart(2, "0")} / ${String(WORK.length).padStart(2, "0")}</p>
-        <h3 id="hs-${p.id}"><a href="${href}">${esc(p.name)}</a></h3>
-        <p class="hs-story">${esc(c.title || p.meta)}</p>
-        <p class="hs-intro">${esc(c.intro || p.meta)}</p>
-        <dl class="hs-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        <p class="hs-acts"><a class="hs-read" href="${href}">Read the case study ${arrowSvg}</a><a class="hs-live" href="${p.link}" target="_blank" rel="noopener">See it live <span aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></a></p>
+        <p class="hs-num"><span>${esc(p.name)}</span>${p.status ? `<span class="hs-status is-${p.status[1]}">${esc(p.status[0])}</span>` : ""}</p>
+        <h3 id="hs-${p.id}"><a href="${href}">${esc(p.solved || p.name)}</a></h3>${p.desc ? `<p class="hs-desc">${esc(p.desc)}</p>` : ""}
       </div>
       <a class="hs-media" href="${href}" tabindex="-1" aria-hidden="true"><video muted loop playsinline preload="metadata" src="${p.video}"></video></a>
     </article>`;
@@ -51,6 +47,17 @@
   const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause(); }), { threshold: .35 });
   vids.forEach(v => io.observe(v));
   if (reduce) vids.forEach(v => v.controls = true);
+  /* pointing at a project: a round "View" follows the pointer (mouse only); the whole card opens the case study */
+  if (matchMedia("(pointer: fine)").matches) {
+    const view = document.createElement("div"); view.className = "hs-view"; view.setAttribute("aria-hidden", "true"); view.textContent = "View";
+    document.body.appendChild(view);
+    const at = e => { view.style.left = e.clientX + "px"; view.style.top = e.clientY + "px"; };
+    document.querySelectorAll(".hs-card").forEach(card => {
+      card.addEventListener("pointerenter", e => { at(e); view.classList.add("on"); });
+      card.addEventListener("pointermove", at);
+      card.addEventListener("pointerleave", () => view.classList.remove("on"));
+    });
+  }
 
   /* ---------- scrolling, with GSAP ----------
      the room folds into a rounded card as you leave it, the hello drifts up, the lily grows;
@@ -102,24 +109,54 @@
         tl.to(w, { x: () => room.clientWidth / 2 - bd.offsetLeft - (w.offsetLeft + w.offsetWidth / 2), y: () => room.clientHeight * .47 - bd.offsetTop - (w.offsetTop + w.offsetHeight / 2),
           scale: .8, autoAlpha: 0, ease: "power2.in", duration: .55 }, .05 + i * .04); });
       tl.fromTo("#tidyIntro", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, ease: "power2.out", duration: .45 }, .5);
-      // my links move up to sit just under the intro
+      // my links: the board's row fades out, and a copy that sits inside the intro (so it is always just under the text,
+      // whatever the window size) fades in with it. The old version moved the board's row and could land on the text.
       const links = $("#intro > .links"), ti = $("#tidyIntro");
-      // the links never slide over the text: they fade out, move while hidden, and fade back in under the intro
-      if (links) tl.to(links, { autoAlpha: 0, ease: "none", duration: .15 }, .2)
-        .set(links, { y: () => room.clientHeight * .47 + ti.offsetHeight / 2 + 22 - links.offsetTop }, .4)
-        .to(links, { autoAlpha: 1, ease: "none", duration: .2 }, .55);
+      if (links) {
+        const twin = links.cloneNode(true);
+        twin.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        twin.classList.add("ti-links"); ti.appendChild(twin);
+        tl.to(links, { autoAlpha: 0, ease: "none", duration: .15 }, .2);
+      }
       tl.to({}, { duration: .25 }); // hold the tidy board a moment before it folds away
-      document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh()); // re-measure once the fonts are in, so the links land under the text
     }
 
     gsap.timeline({ scrollTrigger: { trigger: ".hero", start: () => tidyST ? tidyST.end : "top top", end: () => (tidyST ? tidyST.end : 0) + innerHeight, scrub: true, invalidateOnRefresh: true } })
       .fromTo("#room", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: () => `inset(0px ${side()}px 6% ${side()}px round 0px 0px 36px 36px)`, ease: "none" }, 0)
       .to("#intro", { yPercent: -18, autoAlpha: .25, ease: "none" }, 0);
     /* the sideways scroll: the section pins and scrolling down slides the cards to the left, with a progress line underneath */
-    if (matchMedia("(min-width: 900px)").matches) {
+    if (false && matchMedia("(min-width: 900px)").matches) { // the sideways scroll is off: the projects now stack one below the other (to bring it back, delete "false &&")
       const track = $("#hsTrack"), dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
       gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#hs", start: "top top", end: () => "+=" + dist(), pin: true, scrub: .6, invalidateOnRefresh: true,
         onUpdate: st => gsap.set("#hsFill", { scaleX: st.progress }) } });
+    }
+    /* stacking cards: on a wide screen each project holds still near the top while the next one slides up over it,
+       and the one underneath shrinks and dims a little, like a pile of folders (without it: _f.js.no-stack.bak) */
+    /* the projects arrive as a small tilted pile in the middle of the first row, then deal out to their places, once per visit
+       (without this block they simply sit in the grid) */
+    {
+      const cards = gsap.utils.toArray(".hs-card"), track = $("#hsTrack"), tilt = [-7, 5, -3, 8];
+      const toPile = card => { // how far a card has to move to sit on the pile
+        const t = track.getBoundingClientRect(), r = card.getBoundingClientRect(), first = cards[0].getBoundingClientRect();
+        return { x: t.left + t.width / 2 - (r.left + r.width / 2), y: first.top + first.height / 2 - (r.top + r.height / 2) };
+      };
+      gsap.set(cards, { autoAlpha: 0 });
+      ScrollTrigger.create({ trigger: track, start: "top 72%", once: true, onEnter: () => {
+        const at = cards.map(toPile);
+        cards.forEach((c, i) => gsap.set(c, { x: at[i].x, y: at[i].y - 60, scale: .42, rotation: tilt[i % 4], zIndex: 10 - i, transformOrigin: "50% 50%" }));
+        gsap.timeline({ onComplete: () => gsap.set(cards, { clearProps: "transform,zIndex,visibility,opacity" }) })
+          .to([...cards].reverse(), { autoAlpha: 1, y: i => at[cards.length - 1 - i].y, duration: .45, ease: "power3.out", stagger: .08 }) // they drop onto the pile
+          .to(cards, { x: 0, y: 0, scale: 1, rotation: 0, duration: .9, ease: "back.out(1.15)", stagger: .09 }, "+=.25"); // and deal out
+      } });
+    }
+    if (false && matchMedia("(min-width: 900px)").matches) { // the stacking full-screen cards are off: the projects sit two to a row (back up: _f.js.full-screen-cards.bak)
+      const cards = gsap.utils.toArray(".hs-card"), last = cards[cards.length - 1], top = i => 0; // each card fills the whole screen (the smaller pile with peeking edges is in _f.js.stack-cards.bak)
+      cards.forEach((card, i) => {
+        if (card === last) return;
+        ScrollTrigger.create({ trigger: card, start: () => "top " + top(i), endTrigger: last, end: () => "top " + top(cards.length - 1), pin: true, pinSpacing: false, invalidateOnRefresh: true });
+        gsap.fromTo(card, { "--s": 1, "--dim": 0 }, { "--s": .93, "--dim": .35, ease: "none",
+          scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: () => "top " + top(i + 1), scrub: true, invalidateOnRefresh: true } });
+      });
     }
   } else $(".work").classList.add("static");
 
@@ -260,7 +297,7 @@
   meCard.addEventListener("pointerenter", () => { const r = meCard.querySelector(".ph").getBoundingClientRect(); $("#selSize").textContent = Math.round(r.width) + " × " + Math.round(r.height); });
 
   /* ---------- the links: each letter flips on hover ---------- */
-  document.querySelectorAll(".links a").forEach(a => {
+  document.querySelectorAll(".links a, .cl-copy, .foot-links a").forEach(a => { // the board's links, the top links and the footer's
     const t = a.textContent; a.setAttribute("aria-label", t);
     a.innerHTML = `<span class="roll" aria-hidden="true">${[...t].map((c, k) => {
       const ch = c === " " ? "&nbsp;" : esc(c);
@@ -276,41 +313,31 @@
   const fy = $("#footYear"); if (fy) fy.textContent = new Date().getFullYear();
   const ft = $(".foot-top"); if (ft) ft.addEventListener("click", e => { e.preventDefault(); window.__smoother ? window.__smoother.scrollTo(0, true) : scrollTo({ top: 0, behavior: "smooth" }); });
 
-  /* ---------- the navbar: opens on hover or click; the red mark sits under the page you're on ---------- */
-  const nav = $("#tabnav");
-  if (nav) {
-    const tg = $("#tnToggle"), panel = $("#tnPanel"), mark = $("#tnMark"), links = [...panel.querySelectorAll("a")];
-    let active = 0;
-    const markAt = i => { mark.style.left = (i + .5) / links.length * 100 + "%"; };
-    const setOpen = o => {
-      nav.classList.toggle("open", o); tg.setAttribute("aria-expanded", o);
-      panel.inert = !o; if (!o) markAt(active);
+  /* ---------- the dock ----------
+     the dock's icons take you to the work, open my notebook, or go to the contact footer,
+     and a small dot sits under the part of the page you're on (the old hanging "Menu" tab is in _f.js.tab-nav.bak) */
+  const dock = $("#dock");
+  if (dock) {
+    // each frame: put the dock's dot under the part of the page that fills the screen
+    const parts = [["#contact", $('.dk[href="#contact"]')], ["#work", $('.dk[href="#work"]')]].map(([s, a]) => [$(s), a]);
+    let dotOn = null;
+    const mark = () => {
+      dock.classList.toggle("at-top", (window.__smoother ? window.__smoother.scrollTop() : scrollY) < 120);
+    const base = $(".foot-base"); dock.classList.toggle("at-end", !!base && base.getBoundingClientRect().top < innerHeight - 10); // the dock steps aside at the very bottom, so the footer needs no empty band under it // phones: the dock waits until you scroll, so it doesn't cover the hero links
+      const hit = parts.find(([sec]) => sec && sec.getBoundingClientRect().top < innerHeight * .6);
+      const a = hit ? hit[1] : null;
+      if (a !== dotOn) { dotOn && dotOn.removeAttribute("aria-current"); a && a.setAttribute("aria-current", "true"); dotOn = a; }
     };
-    setOpen(false);
-    tg.addEventListener("click", () => { setOpen(true); links[active].focus(); });
-    if (matchMedia("(pointer: fine)").matches) {
-      nav.addEventListener("pointerenter", () => setOpen(true));
-      nav.addEventListener("pointerleave", () => setOpen(false));
-    }
-    nav.addEventListener("focusout", e => { if (!nav.contains(e.relatedTarget)) setOpen(false); });
-    addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); tg.focus(); } });
-    document.addEventListener("pointerdown", e => { if (!nav.contains(e.target)) setOpen(false); });
-    links.forEach((a, i) => {
-      a.addEventListener("pointerenter", () => markAt(i));
-      a.addEventListener("focus", () => markAt(i));
-      a.addEventListener("pointerleave", () => markAt(active));
-      const id = a.getAttribute("href");
-      if (!id.startsWith("#")) return;
-      a.addEventListener("click", e => {
-        e.preventDefault(); setOpen(false);
-        const t = document.querySelector(id), sm = window.__smoother;
-        if (sm) sm.scrollTo(id === "#top" ? 0 : t, true, "top top"); else t.scrollIntoView({ behavior: "smooth" });
-      });
-      // the page you're on: its section fills the middle of the screen
-      const sec = id === "#top" ? $(".hero") : $(id);
-      if (sec && window.ScrollTrigger) ScrollTrigger.create({ trigger: sec, start: "top 50%", end: "bottom 50%",
-        onToggle: s => { if (!s.isActive) return; active = i; links.forEach((l, j) => l.toggleAttribute("aria-current", j === i)); links[i].setAttribute("aria-current", "page"); markAt(i); } });
-    });
+    mark(); addEventListener("scroll", mark, { passive: true }); if (window.gsap) gsap.ticker.add(mark);
+    const go = (e, sel) => { e.preventDefault(); const t = $(sel), sm = window.__smoother;
+      if (sm) sm.scrollTo(t, true, "top top"); else t.scrollIntoView({ behavior: "smooth" }); };
+    dock.querySelectorAll('a.dk[href^="#"]').forEach(a => { const id = a.getAttribute("href"); a.addEventListener("click", e => go(e, id)); });
+    // the email tile copies my address and says so for a moment
+    const mail = $("#dkMail");
+    if (mail) mail.addEventListener("click", async () => { const l = mail.querySelector(".dk-l");
+      try { await navigator.clipboard.writeText("emansetto@gmail.com"); l.textContent = "copied!"; } catch { location.href = "mailto:emansetto@gmail.com"; return; }
+      clearTimeout(mail.t); mail.t = setTimeout(() => l.textContent = "email", 1600); });
+    $("#dkMe").addEventListener("click", e => window.openBook && window.openBook(e.currentTarget));
   }
 
   /* ---------- sound: the two recorded pops ---------- */
@@ -431,7 +458,7 @@
   const allLink = $(".hs-all a");
   if (allLink && window.HTMLDialogElement) {
     const C = window.CASES || {}, ids = Object.keys(C);
-    const COLORS = [["#E3EEF5", "#1E4A66"], ["#E2F1EE", "#1F5A50"], ["#EAEAF6", "#3B3D7A"], ["#F2EEE4", "#5E4A2A"]];
+    const COLORS = [["#FFFFFF", "#2F2A25"]]; // white cards like the homepage (the coloured ones are in _f.js.colour-popup-cards.bak)
     const arrow = '<svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 9c8-3 20-4 33-1M29 3l7 5-7 5"/></svg>';
     const dlg = document.createElement("dialog");
     dlg.className = "ap-pop"; dlg.setAttribute("aria-labelledby", "apPopH");

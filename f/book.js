@@ -1,6 +1,6 @@
 /* Eman's notebook, copied from direction A: click my photo on the board and a scrapbook flies out of it.
    Click the right page (or →) to turn forward, the left page (or ←) to go back, swipe on touch, Esc to close.
-   Every page is in PAGES below, in Eman's own words from her story. */
+   Every page is in PAGES below, in Eman's own words (her story and her CV). */
 (() => {
 const D = window.EMAN, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = s => document.querySelector(s);
@@ -34,44 +34,81 @@ function drag(id, x, y, w, r, inner, cls, label) {
   return '<div class="bk-drag ' + (cls || "") + '" data-id="' + id + '" style="--x:' + x + '%;--y:' + y + '%;width:' + w + 'em;--rot:' + r + 'deg" ' + a11y + '>' + inner + '</div>';
 }
 const pol = (inner, cap) => '<div class="bk-pol">' + inner + '<span>' + cap + '</span></div>';
-const shots = D.projects.map((p, i) => drag("proj-" + p.id, [6, 52, 8, 54][i % 4], [17, 15, 49, 47][i % 4], 8, [-4, 3, 2.5, -3][i % 4],
-  pol('<video muted playsinline preload="metadata" src="' + p.video + '#t=1.5" style="background:' + p.tint + '"></video>', esc(p.name)), "", p.name + ", a polaroid you can move")).join("");
-const jobs = [...D.experience].reverse().map(e => `<p><b>${esc(e.where)}</b>: ${esc(e.role.toLowerCase())}${/\d/.test(e.when) ? `, ${esc(e.when)}` : ""}</p>`).join("");
-const links = `<div class="bk-note"><p><a href="mailto:${D.email}">${D.email}</a></p><p><a href="${D.links.linkedin}" target="_blank" rel="noopener">LinkedIn</a></p><p><a href="${D.links.behance}" target="_blank" rel="noopener">Behance</a></p><p><a href="${D.links.resume}" target="_blank" rel="noopener">Résumé</a></p></div>`;
 const T = t => '<p class="bk-title">' + t + '</p>', P = t => '<p class="bk-cap">' + t + '</p>';
 
+/* the field guide: about me, where I've worked (ticket stubs), my toolbox (seed packets), say hello (a postcard), then my work */
+const fg = `<div class="fg"><p class="fg-k">field guide · no. 01</p><p class="fg-n">Eman Setto</p><dl>
+  <dt>kind</dt><dd>product designer</dd><dt>habitat</dt><dd>New Cairo, Egypt</dd><dt>often found</dt><dd>asking why</dd>
+  <dt>speaks</dt><dd>Arabic and English</dd><dt>studied</dt><dd>Computer Science</dd></dl></div>`;
+const tags = `<div class="fg-tags">${D.roles.map(r => `<span>${esc(r)}</span>`).join("")}</div>`;
+const JOBS = [
+  { at: "Freelance", role: "product designer", where: "New Cairo", when: "2026 → now", c: "#DCEBF5",
+    did: ["AgriUber: one website and four dashboards for a fresh-produce marketplace.", "Foot Champz: an app for people who play football together, live on the App Store."] },
+  { at: "IPXBit", role: "product designer", where: "UAE", when: "2024 → 2026", c: "#E3EEDA",
+    did: ["Owned the design of three products: a mobile app, an admin panel and a partner dashboard.", "Built the design system all three share."] },
+  { at: "WebOps", role: "UI/UX designer", where: "Egypt", when: "2023 → 2024", c: "#F7DDE4",
+    did: ["Led the design of the WebOps AI App Builder.", "Online stores for Abdulaziz Stores and Mgroup."] },
+  { at: "Abudiyab", role: "UI/UX designer", where: "Saudi Arabia", when: "2022 → 2023", c: "#FBEBC4",
+    did: ["Redesigned the Abudiyab car-rental app.", "Designed the 4Go car app for iOS and Android."] },
+];
+const stub = j => `<button type="button" class="tk" style="--c:${j.c}" aria-pressed="false" aria-label="${esc(j.at)}, ${esc(j.role)}, ${esc(j.when.replace("→", "to"))}. Show what I did">
+  <span class="tk-in"><span class="tk-f"><span class="tk-main"><b>${esc(j.at)}</b><span>${esc(j.role)}</span></span><span class="tk-side"><i>${esc(j.where)}</i><span>${esc(j.when)}</span></span></span>
+  <span class="tk-b">${j.did.map(d => `<span>${esc(d)}</span>`).join("")}</span></span></button>`;
+const sprout = '<svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11" stroke="#4F7A3E" stroke-width="1.8" stroke-linecap="round"/><path d="M12 13C12 8 8 6 4 6c0 4 3 7 8 7Z" fill="#7DB38A" stroke="#4F7A3E" stroke-width="1.2"/><path d="M12 11c0-4 3-6 8-6 0 4-3 6-8 6Z" fill="#8DBF6A" stroke="#4F7A3E" stroke-width="1.2"/></svg>';
+const TOOLS = [
+  ["Figma", "flows, prototypes and design systems", "#F7D9CF"], ["Framer", "live websites", "#DCEBF5"],
+  ["Photoshop", "images and mockups", "#D6E6F7"], ["Illustrator", "icons and illustration", "#FBE3C4"],
+  ["FigJam", "workshops and user flows", "#E7DDF5"], ["Miro", "mapping things out with a team", "#FFF1B8"],
+  ["Claude", "research and first ideas", "#F6DCCB"], ["Cursor", "prototypes in real code", "#E6E6E1"],
+  ["Notion", "notes and docs", "#EFEBE2"], ["Jira", "sprints with developers", "#D9E5F7"],
+];
+/* small drawn versions of each tool's logo, for the postcard stamps */
+const LOGO = {
+  Figma: '<svg viewBox="0 0 24 24"><rect x="6" y="1.5" width="6" height="7" rx="3" ry="3" fill="#F24E1E"/><rect x="12" y="1.5" width="6" height="7" rx="3" ry="3" fill="#FF7262"/><rect x="6" y="8.5" width="6" height="7" rx="3" ry="3" fill="#A259FF"/><circle cx="15" cy="12" r="3.2" fill="#1ABCFE"/><path d="M6 18.5a3 3 0 0 1 3-3h3v3a3 3 0 1 1-6 0Z" fill="#0ACF83"/><path d="M9 1.5h3v7H9a3 3 0 0 1 0-7ZM15 1.5h-3v7h3a3 3 0 0 0 0-7ZM9 8.5h3v7H9a3 3 0 0 1 0-7Z" fill="none"/></svg>',
+  Framer: '<svg viewBox="0 0 24 24"><path d="M5 2h14v7h-7zM5 9h7l7 7H5zM5 16h7v7z" fill="#111"/></svg>',
+  Photoshop: '<svg viewBox="0 0 24 24"><rect x="1.5" y="2.5" width="21" height="19" rx="4.5" fill="#001E36"/><text x="12" y="16.2" text-anchor="middle" font-family="Inter Tight,Arial,sans-serif" font-weight="700" font-size="10" fill="#31A8FF">Ps</text></svg>',
+  Illustrator: '<svg viewBox="0 0 24 24"><rect x="1.5" y="2.5" width="21" height="19" rx="4.5" fill="#330000"/><text x="12" y="16.2" text-anchor="middle" font-family="Inter Tight,Arial,sans-serif" font-weight="700" font-size="10" fill="#FF9A00">Ai</text></svg>',
+  FigJam: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff" stroke="#E5E0D8"/><circle cx="8.5" cy="8.5" r="3.3" fill="#A259FF"/><rect x="13" y="5.2" width="6.2" height="6.6" rx="1.6" fill="#FFC700"/><path d="M5.5 18.5 9 13l3.5 5.5z" fill="#0ACF83"/><circle cx="16" cy="16" r="3.2" fill="#F24E1E"/></svg>',
+  Miro: '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5" fill="#FFD02F"/><path d="M8 5.5 10.8 6.8 8.6 12l3 6.5M11.6 5.5l2.8 1.3-2.4 5.2 3.2 6.5M15.2 5.5 18 6.8l-2.4 5.2 2.9 6.5" fill="none" stroke="#050038" stroke-width="2" stroke-linejoin="round"/></svg>',
+  Claude: '<svg viewBox="0 0 24 24"><g stroke="#D97757" stroke-width="2.4" stroke-linecap="round">' + Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, r = i % 2 ? 7.2 : 9.6; return '<line x1="12" y1="12" x2="' + (12 + Math.cos(a) * r).toFixed(1) + '" y2="' + (12 + Math.sin(a) * r).toFixed(1) + '"/>'; }).join("") + '</g></svg>',
+  Cursor: '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="4.5" fill="#111"/><path d="M12 4.5 18.8 8.3v7.4L12 19.5l-6.8-3.8V8.3z" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M12 4.5v7.5l6.8 3.7M12 12l-6.8-3.7" fill="none" stroke="#fff" stroke-width="1.3" opacity=".7"/></svg>',
+  Notion: '<svg viewBox="0 0 24 24"><rect x="2.5" y="2" width="19" height="20" rx="3" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M8 17V7.5l8 9.5V7" fill="none" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  Jira: '<svg viewBox="0 0 24 24"><path d="M21.6 11.4 12.6 2.4 12 1.8 3 10.8a1 1 0 0 0 0 1.4l6.2 6.2L12 21.2l9.6-8.4a1 1 0 0 0 0-1.4ZM12 14.9 8.9 11.8 12 8.7l3.1 3.1Z" fill="#2684FF"/><path d="M12 8.7a5.2 5.2 0 0 1 0-7.3L5.2 8.2l3.7 3.6z" fill="#0052CC"/><path d="M15.1 11.8 12 14.9a5.2 5.2 0 0 1 0 7.3l6.8-6.8z" fill="#0052CC"/></svg>',
+};
+const packets = list => `<div class="sp-grid">${list.map(([n, f, c], i) => `<div class="sp pk" style="--c:${c};--r:${[-1.5, 1, .8, -1, 1.2, -.8][i % 6]}deg"><span class="pk-stamp" aria-hidden="true">${LOGO[n] || `<i>${n[0]}</i>`}</span><span class="pk-mark" aria-hidden="true"></span><b>${n}</b><span class="sp-for">${f}</span><span class="pk-lines" aria-hidden="true"></span></div>`).join("")}</div>`;
+const good = `<div class="bk-note sp-good"><p class="sp-h">what I'm good at</p><p>user research · usability testing · user flows · information architecture · design systems · Arabic (RTL) interfaces · developer handoff · HTML and CSS</p></div>`;
+const card = `<div class="pc"><div class="pc-msg"><p>Happy to talk about products, people, and the small details in between.</p><p class="pc-sig">Eman</p></div>
+  <div class="pc-to"><span class="pc-stamp" aria-hidden="true">${ST.daisy}</span>
+  <p><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><button type="button" class="pc-copy" title="Copy email">${esc(D.email)}</button><span class="pc-done" aria-live="polite"></span></p>
+  <p><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.3c0-1.7 1.1-2.8 2.5-2.8s2.5 1 2.5 2.8V17"/></svg></span><a href="${D.links.linkedin}" target="_blank" rel="noopener">LinkedIn</a></p><p><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6.5h5a2.6 2.6 0 0 1 0 5.2H3zM3 11.7h5.6a2.9 2.9 0 0 1 0 5.8H3zM3 6.5v11"/><path d="M14 14.2h7a3.5 3.5 0 1 0-1 2.6M14.8 7.5h5"/></svg></span><a href="${D.links.behance}" target="_blank" rel="noopener">Behance</a></p><p><span class="pc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 9h3"/></svg></span><a href="${D.links.resume}" target="_blank" rel="noopener">Résumé</a></p></div></div>`;
+
 const PAGES = {
-  cover: `<div class="bk-cover-in"><div class="bk-card">${photo ? `<img src="${photo}" alt="">` : ""}<div><b>Eman Setto</b><span>Product designer</span><span>New Cairo, Egypt</span><i></i></div></div><p class="bk-cover-title">how I got here</p></div><span class="bk-cover-daisy">${ST.daisy}</span>`,
-  p1: T("I got lost first") + P("After college I explored different fields in tech, trying to work out what to learn and where to start.") + P("I kept jumping from one to another until, honestly, I got lost.")
-    + drag("map", 7, 63, 7.4, -5, ART.map) + drag("compass", 63, 66, 4.4, 8, ST.compass),
-  p2: T("so I looked at myself") + P("I stopped looking for the right field and started looking at myself.") + P("What I really care about is people: their feelings, their frustrations, and finding ways to make things easier for them.")
-    + (photo ? drag("me", 42, 56, 8.2, 4, pol('<img src="' + photo + '" alt="">', "me, figuring it out"), "", "A polaroid of Eman you can move") : "") + drag("heart", 9, 72, 3.8, -10, ST.heart),
-  p3: T("why, though?") + P("When something doesn't work, I don't just accept it.") + P("I start asking why it's happening, and what a better answer could be.")
-    + drag("pzA", 8, 58, 7, -4, ART.pzA, "pz-a") + drag("pzB", 50, 74, 7, 7, ART.pzB, "pz-b") + '<p class="bk-fit" aria-live="polite"></p>',
-  p4: T("and UX made sense") + P("It brought together the two things I care about most: understanding people, and solving problems.")
-    + drag("sticky", 14, 42, 9.4, -3, '<div class="bk-sticky">people<br>+ problems<br>= UX ♡</div>', "", "A sticky note: people plus problems equals UX") + drag("star", 66, 76, 3.8, 12, ST.star),
-  p5: T("where I've been") + '<div class="bk-note">' + jobs + '</div>' + P("The more products I worked on, the more curious I got about everything behind the interface: the users, the business and the technology.")
-    + drag("stEG", 70, 1, 3.6, -12, ART.stEG, "ink") + drag("stSA", 6, 82, 5, 6, ART.stSA, "ink") + drag("stAE", 58, 82, 4.6, -7, ART.stAE, "ink"),
-  p6: T("things I've made") + shots + '<button class="bk-btn bk-btn-abs" data-go="work">see them all</button>',
-  p7: T("the question") + '<div class="bk-space"></div>' + P("AI changes how fast we design and build. The question that comes first stays the same.")
-    + drag("card", 6, 18, 15.5, -2, '<div class="bk-index"><i class="pin"></i><p class="bk-big">Who are we solving this for, and what problem are we actually trying to solve?</p></div>') + drag("star2", 74, 80, 3.6, -8, ST.star),
-  p8: T("say hello") + P("Happy to talk about products, people, and the small details in between.") + links
-    + drag("env", 44, 68, 8.6, -4, ART.env, "env") + drag("stamp", 12, 76, 2.6, 10, ART.stamp, "stamp") + '<p class="bk-fit pink" aria-live="polite"></p>',
-  back: `<span style="width:4em;display:block">${ST.daisy}</span>`,
+  cover: `<div class="nb-label"><p class="nb-k">work journal</p><p class="nb-n">Eman's notebook</p><p class="nb-s">about me, my work and the little things</p></div><p class="nb-open">open me</p>`,
+  p1: T("about me") + fg
+    + (photo ? drag("me", 50, 60, 7, 5, pol('<img src="' + photo + '" alt="">', "spotted in Cairo"), "", "A polaroid of Eman you can move") : "") + drag("daisy", 8, 74, 3.6, -12, ST.daisy),
+  p2: T("in a few words") + P("After college I got lost for a while, jumping from one tech field to another. What brought me back was people: their feelings, their frustrations, and the small things that make a day easier.")
+    + tags + '<div class="bk-index fg-q"><i class="pin"></i><p class="bk-big">Who are we solving this for, and what problem are we actually trying to solve?</p></div>',
+  p3: T("where I've worked") + '<p class="bk-cap tk-hint">click a ticket to see what I did there</p>' + JOBS.map(stub).join(""),
+  p4: drag("stEG", 14, 22, 5, -12, ART.stEG, "ink") + drag("stSA", 40, 46, 6.6, 6, ART.stSA, "ink") + drag("stAE", 18, 68, 6, -7, ART.stAE, "ink"),
+  p5: T("my toolbox") + '<p class="bk-cap tk-hint">to design with</p>' + packets(TOOLS.slice(0, 6)),
+  p6: '<p class="bk-cap tk-hint sp-sub">to think and build with</p>' + packets(TOOLS.slice(6)) + good,
+  p7: T("say hello") + card,
+  end: ``, // the last right-hand page: a plain endpaper
+  back: ``,
 };
 // each sheet: [front (a right-hand page), back (the next left-hand page)]
-const SHEETS = [["cover", "p1"], ["p2", "p3"], ["p4", "p5"], ["p6", "p7"], ["p8", "back"]];
+const SHEETS = [["cover", "p1"], ["p2", "p3"], ["p4", "p5"], ["p6", "p7"], ["end", "back"]];
 const N = SHEETS.length;
-const face = (k, side, num) => `<div class="bk-face ${side} ${k === "cover" || k === "back" ? "bk-cover" : "bk-paper"}">${PAGES[k]}${num ? `<span class="bk-num">${num}</span>` : ""}</div>`;
+const face = (k, side, num) => `<div class="bk-face ${side} ${k === "cover" || k === "back" ? "bk-cover" : k === "end" ? "bk-paper bk-end" : "bk-paper"}">${PAGES[k]}${num ? `<span class="bk-num">${num}</span>` : ""}</div>`;
 
 const ov = document.createElement("div");
 ov.className = "bk-ov"; ov.hidden = true;
 ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Eman's notebook");
 ov.innerHTML = `<button class="bk-backdrop" aria-label="Close the notebook" tabindex="-1"></button>
-  <div class="bk-scene" aria-hidden="true">${[[7,16,4,-12],[88,10,3.2,20],[10,80,3.6,8],[91,72,4.4,-6],[60,92,2.8,14]].map(([x, y, w, r]) => '<span style="left:' + x + '%;top:' + y + '%;width:' + w + 'em;rotate:' + r + 'deg">' + ST.daisy + '</span>').join("")}</div>
+  <div class="bk-scene" aria-hidden="true"></div>
   <p class="bk-hint" id="bkHint">pick things up and move them around · click a page to turn it</p>
-  <div class="bk-stage"><div class="bk-book" id="bkBook">${SHEETS.map(([f, b], i) => `<div class="bk-sheet" data-i="${i}">${face(f, "front", i ? i * 2 : 0)}${face(b, "back", b === "back" ? 0 : i * 2 + 1)}</div>`).join("")}</div></div>
-  <div class="bk-bar"><button id="bkPrev" aria-label="Previous page">←</button><button id="bkNext" aria-label="Next page">→</button><span>flip</span><span class="sep"></span><button id="bkClose" aria-label="Close the notebook">esc</button><span>close</span></div>`;
+  <div class="bk-stage"><div class="bk-book" id="bkBook">${SHEETS.map(([f, b], i) => `<div class="bk-sheet" data-i="${i}">${face(f, "front", i && f !== "end" ? i * 2 : 0)}${face(b, "back", b === "back" ? 0 : i * 2 + 1)}</div>`).join("")}</div></div>
+  <div class="bk-bar"><button id="bkPrev" aria-label="Previous page">←</button><button id="bkNext" aria-label="Next page">→</button><span id="bkWhere">cover</span><span class="sep"></span><button id="bkClose" aria-label="Close the notebook">esc</button><span>close</span></div>`;
 document.body.appendChild(ov);
 const book = $("#bkBook"), sheets = [...book.querySelectorAll(".bk-sheet")];
 
@@ -85,6 +122,7 @@ function size() {
 // closed: the cover (or back cover) is centred; open: the spread is centred, and phones show one page of it at a time
 function layout() {
   sheets.forEach((s, i) => { s.classList.toggle("flipped", i < k); s.style.zIndex = i < k ? i + 1 : N - i; });
+  book.classList.toggle("open", k > 0 && k < N);
   shift();
 }
 function turn(dir) {
@@ -104,6 +142,7 @@ function shift() {
   const pw = size();
   const x = k === 0 ? -pw / 2 : k === N ? pw / 2 : narrow ? (side ? -pw / 2 : pw / 2) : 0;
   book.style.transform = `translateX(${x}px)`;
+  $("#bkWhere").textContent = k === 0 ? "cover" : k === N ? "the end" : "page " + k + " of " + (N - 1);
   $("#bkPrev").disabled = k === 0; $("#bkNext").disabled = k === N;
 }
 
@@ -200,6 +239,15 @@ items.forEach(el => {
   });
 });
 
+
+/* the postcard: click the email to copy it */
+book.querySelectorAll(".pc-copy").forEach(btn => btn.addEventListener("click", async () => {
+  const done = btn.nextElementSibling;
+  try { await navigator.clipboard.writeText(D.email); done.textContent = "copied"; } catch { location.href = "mailto:" + D.email; }
+  setTimeout(() => done.textContent = "", 1600);
+}));
+/* ticket stubs: click one to flip it and read what I did there */
+book.querySelectorAll(".tk").forEach(t => t.addEventListener("click", () => t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") !== "true")));
 
 /* the board opens the book from my photo */
 window.openBook = open;

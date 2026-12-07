@@ -720,3 +720,379 @@ html.pop-open{overflow:hidden}
   color:#2F2A25;box-shadow:0 6px 18px rgba(40,60,80,.1);transition:background .25s,color .25s}
 .snd:hover{background:#2F2A25;color:#FCFCFA}
 .snd:focus-visible{outline:2px solid #2F2A25;outline-offset:3px}
+/* the links inside the tidy intro: always just under the text, as wide as they need */
+.tidy-intro .ti-links{width:max-content;max-width:92vw;margin:22px 0 0 50%;translate:-50% 0;pointer-events:auto}
+
+/* ---------- the top bar: my name on the left, my links and the sound switch on the right ---------- */
+.topbar{position:fixed;z-index:60;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px;padding:0 max(20px,3.2vw);
+  transition:background .35s,box-shadow .35s,backdrop-filter .35s}
+.topbar.solid{background:rgba(246,249,251,.72);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 1px 0 rgba(47,42,37,.06)}
+.tb-me{display:inline-flex;align-items:center;gap:12px;font:700 21px/1 var(--hand);color:#2F2A25;text-decoration:none}
+.tb-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.5px rgba(47,42,37,.12);transition:rotate .5s cubic-bezier(.3,1.4,.5,1)}
+.tb-mark .smile{width:26px;height:26px;stroke:#E8762B;stroke-width:2.2}
+.tb-me:hover .tb-mark{rotate:-14deg}
+.tb-right{display:flex;align-items:center;gap:22px}
+.tb-links{flex-wrap:nowrap;gap:0 30px;font-size:15px;font-weight:500;letter-spacing:.01em}
+.tb-links a{color:#2F2A25}
+.topbar .snd{position:static;flex:none}
+.topbar :focus-visible{outline:2px solid #2F2A25;outline-offset:4px;border-radius:6px}
+
+/* ---------- the dock: a small frosted card at the bottom with my things as icons ---------- */
+.dock{position:fixed;z-index:60;bottom:max(18px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;display:flex;gap:6px;padding:10px 12px 8px;border-radius:22px;
+  background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 34px rgba(40,60,80,.16),0 2px 6px rgba(40,60,80,.06)}
+.dk{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;padding:0;border:0;background:none;color:#2F2A25;font:500 14px/1.1 var(--font);
+  text-decoration:none;cursor:pointer}
+.dk-ic{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:linear-gradient(180deg,#F3F7FA,#E4EDF3);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 2px 6px rgba(40,60,80,.08);transition:translate .35s cubic-bezier(.3,1.5,.5,1),rotate .35s cubic-bezier(.3,1.5,.5,1)}
+.dk-ic img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(60,45,25,.18))}
+.dk-photo{overflow:hidden;padding:0}
+.dk-photo img{width:100%;height:100%;object-fit:cover;filter:none}
+.dk:hover .dk-ic,.dk:focus-visible .dk-ic{translate:0 -6px;rotate:-4deg}
+.dk:nth-child(2):hover .dk-ic{rotate:4deg}
+.dk[aria-current]::after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#2F2A25}
+.dk:focus-visible{outline:none}.dk:focus-visible .dk-ic{outline:2px solid #2F2A25;outline-offset:3px}
+
+@media (max-width:760px){
+  .topbar{height:60px}
+  .tb-links{display:none} /* on a phone the dock and the footer carry the links */
+  .tb-me{font-size:18px}.tb-mark{width:36px;height:36px}.tb-mark .smile{width:22px;height:22px}
+  .dk{width:72px;font-size:13px}.dk-ic{width:50px;height:50px;border-radius:14px}.dk-ic img{width:38px;height:38px}
+}
+@media (prefers-reduced-motion:reduce){.dk-ic,.tb-mark,.topbar{transition:none}}
+/* keep things clear of the dock: the sideways work centres above it, and the footer's last row sits above it */
+@media (min-width:900px){ .hs{box-sizing:border-box;padding:0 0 96px} }
+.foot{padding-bottom:132px}
+@media (max-width:760px){ .foot{padding-bottom:120px} }
+
+/* top left: Résumé and Copy email, plain text with no bar behind them */
+.corner-links{position:fixed;z-index:60;top:22px;left:max(20px,3vw);justify-content:flex-start;gap:0 26px;font-size:15px;font-weight:500}
+.corner-links a,.corner-links .cl-copy{color:#2F2A25}
+.corner-links .cl-copy{display:inline;margin:0;padding:6px 0;font:inherit;cursor:pointer}
+.corner-links .copied{margin-left:-14px}
+.corner-links :focus-visible{outline:2px solid #2F2A25;outline-offset:4px;border-radius:4px}
+/* a smaller dock (the bigger one is in _f.css.topbar.bak) */
+.dock{bottom:max(14px,env(safe-area-inset-bottom));gap:2px;padding:7px 8px 6px;border-radius:18px}
+.dk{width:62px;gap:4px;font-size:12px}
+.dk-ic{width:40px;height:40px;border-radius:12px}
+.dk-ic img{width:30px;height:30px}
+.dk-photo img{width:100%;height:100%}
+.dk:hover .dk-ic,.dk:focus-visible .dk-ic{translate:0 -4px}
+.dk[aria-current]::after{bottom:-5px}
+@media (max-width:760px){ .dk{width:58px;font-size:12px}.dk-ic{width:38px;height:38px;border-radius:11px}.dk-ic img{width:28px;height:28px} }
+/* on a phone the dock slides in once you start scrolling, so it never covers the hero's links */
+.dock{transition:translate .45s cubic-bezier(.3,1.2,.5,1),opacity .3s}
+@media (max-width:760px){ .dock.at-top{translate:-50% calc(100% + 30px);opacity:0;pointer-events:none} }
+@media (prefers-reduced-motion:reduce){ .dock{transition:none} }
+/* the let's talk icon: the same waving hand as "say hi" in the footer; it waves when you point at it */
+.dk-wave{font-size:22px;line-height:1}
+.dk:hover .dk-wave,.dk:focus-visible .dk-wave{animation:wave 1.2s ease-in-out}
+@media (max-width:760px){ .dk-wave{font-size:20px} }
+/* more room above and below the dock's icons */
+.dock{padding:12px 10px 11px}
+/* Résumé and Copy email sit on the right, just left of the sound button; "Copied" shows under them */
+.corner-links{left:auto;right:calc(max(16px,3vw) + 40px + 22px);top:22px}
+.corner-links .copied{position:absolute;right:0;top:100%;margin:2px 0 0;font-size:13px}
+
+/* ---------- the projects stacked one below the other (the sideways scroll is in _f.js.sideways.bak / _f.css.sideways.bak) ---------- */
+.hs{height:auto!important;display:block!important;overflow:visible!important;padding:0!important;margin-top:56px}
+.hs-track{flex-direction:column;width:auto;max-width:1200px;margin:0 auto;padding:0 40px;gap:32px;transform:none!important}
+.hs-card{width:auto!important;height:auto!important;min-height:0!important}
+.hs-media{height:auto;aspect-ratio:16/10}
+.hs-bar{display:none}
+@media (max-width:899px){ .hs-track{padding:0 16px;gap:20px} }
+/* stacking cards: the card underneath shrinks (--s) and dims (--dim) as the next one slides over it (f.js) */
+.hs-card{position:relative;scale:var(--s,1);transform-origin:50% 0}
+.hs-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#2F2A25;opacity:var(--dim,0);pointer-events:none}
+.hs-card{box-shadow:0 -10px 30px rgba(40,60,80,.08)}
+/* full-screen cards on a wide screen: each project fills the screen, edge to edge, and the next one slides up over it */
+@media (min-width:900px){
+  .hs-track{max-width:none;padding:0;gap:0}
+  .hs-card{width:100%!important;height:100vh!important;box-sizing:border-box;padding:72px max(48px,6vw) 120px;gap:max(40px,4vw);
+    border-radius:32px 32px 0 0;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+  .hs-media{aspect-ratio:auto;height:min(100%,62vh);align-self:center}
+  .hs-card h3{font-size:clamp(36px,4vw,60px)}
+  .hs-intro{font-size:17px}
+}
+/* full-screen cards: the work band drops its 1200px limit on a wide screen so each card reaches both edges */
+@media (min-width:900px){
+  .fws{max-width:none}
+  .hs-card{max-width:none!important}
+}
+@media (min-width:900px){ .fws .sw-head{padding-inline:max(48px,6vw);box-sizing:border-box} }
+/* the top links: LinkedIn, Résumé, Copy email; hidden on a phone, where the same links sit under the board */
+@media (max-width:760px){ .corner-links{display:none} }
+
+/* ---------- two projects to a row on a wide screen (the full-screen stacking cards are in _f.css.full-screen-cards.bak) ---------- */
+@media (min-width:900px){
+  .fws .sw-head{max-width:1200px;margin:0 auto;padding-inline:40px}
+  .hs-track{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;max-width:1200px;margin:0 auto;padding:0 40px}
+  .hs-card{height:auto!important;grid-template-columns:1fr;align-content:start;gap:26px;padding:28px 30px 34px;border-radius:28px;scale:none;box-shadow:none}
+  .hs-card::after{display:none}
+  .hs-media{order:-1;height:auto;aspect-ratio:16/10;align-self:auto}
+  .hs-card h3{font-size:clamp(28px,2.6vw,38px)}
+  .hs-intro{font-size:16px}
+}
+/* the title is the problem I solved; the project's name sits small above it */
+.hs-num{font-size:15px;font-weight:600;letter-spacing:0;opacity:.75}
+.hs-card h3{font-size:clamp(24px,2.3vw,32px)!important;line-height:1.12;text-wrap:balance}
+@media (max-width:899px){ .hs-card h3{font-size:24px!important} }
+
+
+/* ---------- the cards without facts or buttons: the whole card opens the case study, and a round "View" follows the pointer
+   (the facts and buttons are in _f.css.card-buttons.bak / _f.js.card-buttons.bak) ---------- */
+.hs-card h3 a::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit} /* the title's link covers the card */
+.hs-card:has(h3 a:focus-visible){outline:2px solid var(--ink);outline-offset:4px}
+.hs-card h3 a:focus-visible{outline:none}
+.hs-card:hover h3 a{text-decoration:none}
+.hs-view{position:fixed;left:0;top:0;z-index:70;display:grid;place-items:center;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;
+  background:var(--vbg,#2F2A25);color:#FCFCFA;font:500 16px/1 var(--font);pointer-events:none;opacity:0;scale:.3;
+  transition:opacity .2s,scale .3s cubic-bezier(.3,1.4,.5,1)}
+.hs-view.on{opacity:1;scale:1}
+@media (pointer:fine){ .hs-card,.hs-card *{cursor:none!important} }
+.hs-media{transition:scale .5s cubic-bezier(.3,.8,.3,1)}
+.hs-card:hover .hs-media{scale:1.02}
+@media (prefers-reduced-motion:reduce){ .hs-view,.hs-media{transition:none} }
+/* the "View" circle: one look on every card, see-through and frosted (the coloured ones are in _f.css.view-colours.bak) */
+.hs-view{background:rgba(255,255,255,.28);color:#2F2A25;font-weight:600;
+  backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 8px 24px rgba(40,60,80,.12)}
+/* smaller project titles (the bigger ones are in _f.css.big-problem-titles.bak) */
+.hs-card h3{font-size:clamp(20px,1.8vw,24px)!important;line-height:1.2;letter-spacing:-.02em}
+@media (max-width:899px){ .hs-card h3{font-size:20px!important} }
+/* each project's status on the right of its name; the title always on one line, its size set by the card's width
+   (the longest title is about 23.5em wide, so 4.2% of the text column fits it) */
+.hs-num{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hs-status{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap;opacity:.9}
+.hs-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.hs-status.is-live::before{background:#3E9B6E;box-shadow:0 0 0 3px rgba(62,155,110,.18)}
+.hs-status.is-idea::before{background:#3E6DB5;box-shadow:0 0 0 3px rgba(62,109,181,.18)}
+.hs-text{container-type:inline-size}
+.hs-card h3,.hs-card h3 a{white-space:nowrap}
+.hs-card h3{font-size:min(21px,4.2cqi)!important}
+@media (max-width:899px){ .hs-card h3{font-size:min(21px,4.2cqi)!important} }
+/* tighter cards: a thin frame around the video and a little room under the text (the roomier ones are in _f.css.roomy-cards.bak) */
+.hs-card{padding:10px 10px 18px!important;gap:14px!important;border-radius:22px}
+.hs-media{border-radius:14px}
+.hs-text{padding:0 8px}
+.hs-card h3{margin:6px 0 0}
+/* on a phone the titles may take two lines, so they stay readable */
+@media (max-width:899px){
+  .hs-card h3,.hs-card h3 a{white-space:normal}
+  .hs-card h3{font-size:19px!important;line-height:1.25;text-wrap:balance}
+}
+/* more room under each project's title */
+.hs-card{padding-bottom:30px!important}
+/* more room all round each project */
+.hs-card{padding:18px 18px 32px!important;gap:20px!important}
+.hs-text{padding:0 6px}
+/* bigger titles, still on one line on a computer (the longest is now about 21em wide) */
+.hs-card h3{font-size:min(24px,4.7cqi)!important}
+@media (max-width:899px){ .hs-card h3{font-size:21px!important} }
+/* the titles are the project names again (the problem titles are in _f.js.problem-titles.bak); the small line above shows what kind of product it is */
+.hs-card h3{font-size:24px!important}
+@media (max-width:899px){ .hs-card h3{font-size:22px!important} }
+/* LinkedIn and Résumé on the top left, Copy email stays on the right */
+.corner-links.cl-left{left:max(20px,3vw);right:auto}
+/* the titles say what I solved for the people using it; one line on a computer, up to two on a phone (the name titles are in _f.js.name-titles-2.bak) */
+.hs-card h3{font-size:min(24px,5cqi)!important}
+@media (max-width:899px){ .hs-card h3{font-size:21px!important} }
+/* the bottom of the page: no empty band for the dock; the dock slides down out of the way once the last row shows */
+.foot{padding-bottom:36px!important}
+.dock.at-end{translate:-50% calc(100% + 30px);opacity:0;pointer-events:none}
+/* a short description under each title */
+.hs-desc{margin:8px 0 0;max-width:46ch;font-size:15px;line-height:1.5;opacity:.75;text-wrap:pretty}
+/* hovering a link: the letters flip and turn our orange; the footer's pills do the same (their dark fill on hover is in _f.css.links-no-orange.bak) */
+.links a .ch>span,.cl-copy .ch>span,.foot-links a .ch>span{transition:translate .42s cubic-bezier(.65,0,.25,1) calc(var(--k) * 16ms),color .3s}
+.links a:hover .ch>span,.links a:focus-visible .ch>span,.cl-copy:hover .ch>span,.cl-copy:focus-visible .ch>span,
+.foot-links a:hover .ch>span,.foot-links a:focus-visible .ch>span{translate:0 -1.3em;color:#E8762B}
+.foot-links a{transition:border-color .3s}
+.foot-links a:hover,.foot-links a:focus-visible{background:none;color:#2F2A25;border-color:#E8762B}
+/* a clear order of sizes on each project: a small label line, the title clearly biggest, then the description
+   (the flatter sizes are in _f.css.flat-hierarchy.bak) */
+.hs-num{font-size:13px;font-weight:500;letter-spacing:.01em;opacity:.6}
+.hs-status{font-size:12.5px}
+.hs-card h3{margin:10px 0 0;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.hs-desc{margin:8px 0 0;font-size:16px;line-height:1.5;opacity:.72}
+@media (max-width:899px){ .hs-desc{font-size:15px} }
+/* white project cards (the coloured ones are in _f.css.colour-cards.bak): one ink colour, a hairline edge and a soft shadow so they sit on the page */
+.hs-card{--bg:#FFFFFF!important;--ink:#2F2A25!important;background:#FFFFFF!important;
+  box-shadow:0 0 0 1px rgba(47,42,37,.07),0 10px 30px rgba(40,60,80,.06)!important}
+/* no shadow on the project cards, just the hairline edge */
+.hs-card{box-shadow:0 0 0 1px rgba(47,42,37,.08)!important}
+/* no edge on the project cards: plain white, no border and no shadow */
+.hs-card{box-shadow:none!important;border:0!important}
+/* a soft shadow under the white project cards, no border */
+.hs-card{box-shadow:0 10px 30px rgba(40,60,80,.08),0 2px 6px rgba(40,60,80,.04)!important}
+/* a lighter, simpler shadow */
+.hs-card{box-shadow:0 2px 12px rgba(40,60,80,.05)!important}
+/* the page under the hero: a pale sky instead of near-white, so the white project cards stand out; the footer's sky starts from the same tone
+   (the white page is in _f.css.white-work.bak) */
+html{background:#EAF1F5}
+.foot{background:linear-gradient(180deg,#EAF1F5 0%,#E2ECF1 30%,#DDEAEF 60%,#D3E4EE 100%)}
+/* the page under the hero: a slightly deeper off-white (not blue, not as bright as before), so the white cards show */
+html{background:#F1F1EE}
+.foot{background:linear-gradient(180deg,#F1F1EE 0%,#E6EEF0 22%,#DDEAEF 55%,#D3E4EE 100%)}
+
+/* ---------- colour my desk: a sheet of paper with a line drawing to colour in, before the footer (colour.js) ---------- */
+.colour{position:relative;z-index:2;padding:110px 24px 120px;text-align:center}
+.cl-head h2{margin:0;font:600 clamp(34px,4.4vw,56px)/1.05 var(--font);letter-spacing:-.035em;color:#2F2A25}
+.cl-head p{max-width:46ch;margin:14px auto 0;font-size:17px;line-height:1.5;color:#6B5A48}
+.cl-paper{position:relative;width:min(900px,100%);aspect-ratio:16/10;margin:44px auto 0;border-radius:4px;background:#FFFDF7;rotate:-1deg;
+  box-shadow:0 2px 12px rgba(40,60,80,.06)}
+.cl-canvas,.cl-lines{position:absolute;inset:0;width:100%;height:100%}
+.cl-canvas{touch-action:none;cursor:crosshair;border-radius:inherit}
+.cl-canvas.erasing{cursor:cell}
+.cl-lines{pointer-events:none}
+.cl-tape{position:absolute;z-index:2;top:-12px;width:96px;height:26px;background:rgba(255,255,255,.65);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.cl-tape-l{left:-18px;rotate:-32deg}.cl-tape-r{right:-18px;rotate:30deg}
+.cl-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 22px;width:fit-content;max-width:100%;margin:30px auto 0;padding:12px 16px;
+  border-radius:999px;background:#FFFFFF;box-shadow:0 2px 12px rgba(40,60,80,.05)}
+.cl-swatches,.cl-sizes,.cl-acts{display:flex;align-items:center;gap:8px}
+.cl-sw{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:scale .2s}
+.cl-sw:hover{scale:1.1}
+.cl-sw[aria-checked="true"]{box-shadow:0 0 0 3px #FFFFFF,0 0 0 5px #2F2A25}
+.cl-size{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.cl-size i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:#2F2A25}
+.cl-size[aria-checked="true"]{box-shadow:inset 0 0 0 2px #2F2A25}
+.cl-btn{height:40px;padding:0 18px;border:1.5px solid #2F2A25;border-radius:999px;background:none;color:#2F2A25;font:500 15px/1 var(--font);cursor:pointer;transition:border-color .25s,color .25s}
+.cl-btn:hover,.cl-btn[aria-pressed="true"]{border-color:#E8762B;color:#E8762B}
+.cl-save{background:#2F2A25;color:#FCFCFA}
+.cl-save:hover{background:#2F2A25;color:#F4C95D;border-color:#2F2A25}
+.cl-tools :focus-visible{outline:2px solid #3E6DB5;outline-offset:3px}
+@media (max-width:760px){
+  .colour{padding:80px 14px 90px}
+  .cl-paper{rotate:0deg}
+  .cl-tools{border-radius:24px;gap:10px 14px}
+  .cl-sw,.cl-size{width:30px;height:30px}
+}
+/* the message under the tools ("Saved…", "Picture copied…") */
+.cl-note{min-height:1.5em;margin:14px 0 0;font-size:14px;color:#6B5A48}
+
+/* ---------- colour my desk as a pop-up (opened from the dock's paint icon; the in-page section is in _f.css.colour-section.bak) ---------- */
+.cl-pop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;overflow-y:auto;overscroll-behavior:contain}
+.cl-pop[hidden]{display:none}
+.cl-back{position:fixed;inset:0;background:rgba(47,42,37,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.cl-pop .colour{position:relative;width:min(980px,100%);margin:auto;padding:40px 36px 30px;border-radius:28px;background:#F1F1EE;
+  opacity:0;translate:0 24px;scale:.97;transition:opacity .3s,translate .45s cubic-bezier(.3,1.2,.5,1),scale .45s cubic-bezier(.3,1.2,.5,1)}
+.cl-pop.on .cl-back{opacity:1}
+.cl-pop.on .colour{opacity:1;translate:0 0;scale:1}
+.cl-pop .cl-head h2{font-size:clamp(28px,3vw,40px)}
+.cl-pop .cl-head p{font-size:16px}
+.cl-pop .cl-paper{margin-top:28px;width:min(820px,100%)}
+.cl-x{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#FFFFFF;cursor:pointer}
+.cl-x svg{width:14px;height:14px;fill:none;stroke:#2F2A25;stroke-width:1.8;stroke-linecap:round}
+.cl-x:hover svg{stroke:#E8762B}
+.cl-x:focus-visible{outline:2px solid #3E6DB5;outline-offset:3px}
+html.cl-open{overflow:hidden}
+.cl-mail{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:18px auto 0}
+.cl-mail label{font-size:15px;font-weight:500;color:#2F2A25}
+.cl-mail-row{display:flex;gap:8px}
+.cl-mail input[type=email]{width:min(260px,60vw);height:40px;padding:0 16px;border:1.5px solid rgba(47,42,37,.25);border-radius:999px;background:#FFFFFF;color:#2F2A25;font:400 15px/1 var(--font)}
+.cl-mail input[type=email]:focus{outline:none;border-color:#2F2A25}
+.cl-mail input[aria-invalid="true"]{border-color:#C8553D}
+.cl-send{background:#2F2A25;color:#FCFCFA}
+.cl-send:hover{background:#2F2A25;color:#F4C95D;border-color:#2F2A25}
+.cl-send[disabled]{opacity:.6;cursor:wait}
+.cl-pop .cl-note{margin-top:10px}
+@media (max-width:760px){
+  .cl-pop{padding:10px}
+  .cl-pop .colour{padding:52px 14px 20px;border-radius:22px}
+  .cl-mail-row{width:100%}.cl-mail input[type=email]{flex:1;width:auto}
+}
+@media (prefers-reduced-motion:reduce){ .cl-back,.cl-pop .colour{transition:none} }
+/* the whole pop-up fits the window: the paper shrinks on shorter screens */
+@media (min-width:761px){
+  .cl-pop .colour{padding:28px 32px 20px}
+  .cl-pop .cl-head p{margin-top:8px}
+  .cl-pop .cl-paper{margin-top:20px;width:min(820px,100%,calc((100vh - 400px) * 1.6))}
+  .cl-pop .cl-tools{margin-top:20px}
+  .cl-pop .cl-mail{margin-top:14px}
+  .cl-pop .cl-note{margin-top:6px;min-height:1.3em}
+}
+
+/* meadow: click a shape to fill it */
+.cl-lines{pointer-events:auto}
+.cl-lines .cl-shapes>*,.cl-lines .cl-sky{cursor:pointer;transition:fill .25s ease}
+.cl-lines .cl-shapes>*:hover{filter:brightness(.94)}
+.cl-lines.erasing .cl-shapes>*,.cl-lines.erasing .cl-sky{cursor:cell}
+.cl-true{background:conic-gradient(#D93A2B,#F4C430,#6FA35E,#3E6DB5,#8A6FC4,#E0528A,#D93A2B)}
+.cl-pop{grid-template-columns:minmax(0,1fr)}
+.cl-pop .cl-tools,.cl-pop .cl-swatches{flex-wrap:wrap;justify-content:center}
+
+/* ---------- the paint opens as a panel out of the dock's paint icon, like a small app window (the big centred pop-up is in _f.css.big-modal.bak) ---------- */
+.cl-pop{display:block;padding:0;overflow:visible}
+.cl-back{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.cl-pop .colour{position:fixed;left:50%;bottom:var(--pb,104px);margin:0;padding:12px 12px 12px;text-align:center;
+  width:min(980px,calc(100vw - 24px),calc((100vh - var(--pb,104px) - 184px) * 1.6 + 24px));
+  border-radius:28px;background:#FFFFFF;box-shadow:0 2px 12px rgba(40,60,80,.06),0 18px 50px rgba(40,60,80,.10);
+  translate:-50% 14px;scale:.6;opacity:0;transform-origin:var(--ox,50%) 100%;
+  transition:opacity .2s,translate .35s cubic-bezier(.3,1.2,.5,1),scale .35s cubic-bezier(.3,1.2,.5,1)}
+.cl-pop.on .colour{translate:-50% 0;scale:1;opacity:1}
+.cl-pop .cl-paper{width:100%;margin:0;rotate:0deg;border-radius:18px;overflow:hidden;box-shadow:none}
+.cl-pop .cl-x{display:none}
+.cl-pop .cl-tools{display:flex;justify-content:space-between;width:auto;margin:12px 2px 0;padding:0;border-radius:0;background:none;box-shadow:none;gap:10px 16px}
+.cl-pop .cl-sw{width:30px;height:30px}
+.cl-pop .cl-sw[aria-checked="true"]{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #2F2A25}
+.cl-pop .cl-btn{height:36px;padding:0 15px;font-size:14px}
+.cl-pop .cl-mail{justify-content:flex-start;margin:10px 2px 0;gap:8px 12px}
+.cl-pop .cl-mail label{font-size:14px}
+.cl-pop .cl-mail input[type=email]{height:36px;font-size:14px}
+.cl-pop .cl-note,.cl-hint{min-height:0;margin:10px 0 0;font-size:13.5px;line-height:1.3;color:#6B5A48}
+.cl-hint{opacity:.8}
+.cl-note:empty{display:none}
+.cl-note:not(:empty)+.cl-hint{display:none}
+@media (max-width:760px){
+  .cl-pop .colour{width:calc(100vw - 16px);padding:8px 8px 12px;border-radius:22px}
+  .cl-pop .cl-paper{border-radius:14px}
+  .cl-pop .cl-tools,.cl-pop .cl-swatches{justify-content:center}
+  .cl-pop .cl-mail{justify-content:center}
+  .cl-pop .cl-x{display:grid;position:absolute;top:14px;right:14px;width:32px;height:32px;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .cl-hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .cl-pop .colour{transition:opacity .2s;scale:1;translate:-50% 0} }
+
+/* a smaller paint panel: everything sits on one row each, and it always fits under the top of the window (the bigger one is in _f.css.big-panel.bak) */
+@media (min-width:761px){
+  .cl-pop .colour{width:min(600px,calc(100vw - 24px),calc((100vh - var(--pb,104px) - 170px) * 1.6 + 20px));padding:10px;border-radius:24px;
+    max-height:calc(100vh - var(--pb,104px) - 12px);overflow-y:auto}
+  .cl-pop .cl-paper{border-radius:15px}
+  .cl-pop .cl-tools{flex-wrap:nowrap;margin-top:10px;gap:10px}
+  .cl-pop .cl-swatches{flex-wrap:nowrap;gap:5px}
+  .cl-pop .cl-acts{gap:6px}
+  .cl-pop .cl-sw{width:24px;height:24px;flex:none}
+  .cl-pop .cl-btn{height:32px;padding:0 12px;font-size:13px}
+  .cl-pop .cl-mail{flex-wrap:nowrap;margin-top:8px}
+  .cl-pop .cl-mail label{font-size:13px;white-space:nowrap}
+  .cl-pop .cl-mail input[type=email]{height:32px;width:220px;font-size:13px}
+  .cl-pop .cl-note,.cl-hint{margin-top:8px;font-size:12.5px}
+}
+/* the dock, a little smaller */
+.dock{padding:9px 8px 8px;border-radius:17px}
+.dk{width:56px;gap:4px;font-size:11.5px}
+.dk-ic{width:36px;height:36px;border-radius:11px}
+.dk-ic img{width:27px;height:27px}
+.dk-wave{font-size:20px}
+@media (max-width:760px){ .dk{width:54px}.dk-ic{width:35px;height:35px}.dk-ic img{width:26px;height:26px} }
+/* the tools row never pushes the panel sideways: the panel is never narrower than that row, and if it ever is, the row wraps */
+@media (min-width:761px){
+  .cl-pop .colour{width:min(calc(100vw - 24px),max(560px,min(600px,calc((100vh - var(--pb,104px) - 170px) * 1.6 + 20px))));overflow-x:hidden}
+  .cl-pop .cl-tools{flex-wrap:wrap;justify-content:space-between}
+}
+.cl-pop .cl-btn{white-space:nowrap;flex:none}
+/* even spacing in the paint panel, and it never scrolls: on a short window the drawing gets shorter (cropped a little at the sides) instead */
+@media (min-width:761px){
+  .cl-pop .colour{--w:min(calc(100vw - 24px),max(560px,min(620px,calc((100vh - var(--pb,104px) - 160px) * 1.6 + 28px))));
+    width:var(--w);padding:14px;border-radius:26px;max-height:none;overflow:hidden}
+  .cl-pop .cl-paper{aspect-ratio:auto;height:min(calc((var(--w) - 28px) / 1.6),calc(100vh - var(--pb,104px) - 172px));min-height:200px;border-radius:14px}
+  .cl-pop .cl-tools{margin:14px 0 0}
+  .cl-pop .cl-mail{margin:12px 0 0}
+  .cl-pop .cl-note,.cl-hint{margin:12px 0 0}
+}
+/* the email row sits in the middle of the panel */
+@media (min-width:761px){ .cl-pop .cl-mail{justify-content:center} }
+/* "See all projects": white cards on the same off-white as the page, like the homepage cards */
+.ap-pop,.ap-pop-head{background:#F1F1EE}
+.ap-pop-card{box-shadow:0 2px 12px rgba(40,60,80,.05)}
+.ap-pop-card:hover{box-shadow:0 10px 26px rgba(40,60,80,.09)}
+.ap-pop-media{background:#F1F1EE}

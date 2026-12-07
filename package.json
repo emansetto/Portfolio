@@ -1,0 +1,8 @@
+{
+  "name": "eman-setto-portfolio",
+  "private": true,
+  "description": "Static portfolio; the one server function (api/send-desk.js) emails visitors their coloured desk.",
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
